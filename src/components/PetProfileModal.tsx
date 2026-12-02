@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Button } from './Button';
 import { FormField } from './FormField';
+import { PetAvatar } from './PetAvatar';
+import { PetPhotoInput } from './PetPhotoInput';
 
 export interface PetProfile {
   name: string;
@@ -8,6 +10,7 @@ export interface PetProfile {
   weight: string;
   dietNotes: string;
   knownSensitivities: string;
+  photo: string;
 }
 
 interface PetProfileModalProps {
@@ -20,6 +23,9 @@ export const PetProfileModal: React.FC<PetProfileModalProps> = ({
   onSave,
 }) => {
   const [draftProfile, setDraftProfile] = useState(profile);
+  const [photoError, setPhotoError] = useState('');
+  const photoInputRef = useRef<HTMLInputElement>(null);
+  const photoButtonRef = useRef<HTMLButtonElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
   const dismissButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -27,7 +33,10 @@ export const PetProfileModal: React.FC<PetProfileModalProps> = ({
     const modal = modalRef.current;
     if (!modal) return;
 
-    const resetProfile = () => setDraftProfile(profile);
+    const resetProfile = () => {
+      setDraftProfile(profile);
+      setPhotoError('');
+    };
 
     modal.addEventListener('show.bs.modal', resetProfile);
     return () => modal.removeEventListener('show.bs.modal', resetProfile);
@@ -40,6 +49,16 @@ export const PetProfileModal: React.FC<PetProfileModalProps> = ({
     }));
   };
 
+  const handlePhotoChange = (photo: string) => {
+    updateProfileField('photo', photo);
+    setPhotoError('');
+  };
+
+  const handleRemovePhoto = () => {
+    handlePhotoChange('');
+    photoButtonRef.current?.focus();
+  };
+
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
@@ -49,6 +68,7 @@ export const PetProfileModal: React.FC<PetProfileModalProps> = ({
       weight: draftProfile.weight.trim(),
       dietNotes: draftProfile.dietNotes.trim(),
       knownSensitivities: draftProfile.knownSensitivities.trim(),
+      photo: draftProfile.photo,
     };
     if (!updatedProfile.name) return;
 
@@ -79,6 +99,41 @@ export const PetProfileModal: React.FC<PetProfileModalProps> = ({
           </div>
           <div className="modal-body">
             <div className="row g-3">
+              <div className="col-12">
+                <div className="d-flex align-items-center gap-3">
+                  <PetAvatar
+                    name={draftProfile.name}
+                    photo={draftProfile.photo}
+                  />
+                  <div className="d-flex flex-wrap gap-2">
+                    <button
+                      ref={photoButtonRef}
+                      type="button"
+                      className="btn btn-sm btn-light"
+                      onClick={() => photoInputRef.current?.click()}>
+                      {draftProfile.photo ? 'Change Photo' : 'Upload Photo'}
+                    </button>
+                    {draftProfile.photo && (
+                      <Button
+                        size="sm"
+                        className="btn-link text-danger"
+                        onClick={handleRemovePhoto}>
+                        Remove Photo
+                      </Button>
+                    )}
+                  </div>
+                  <PetPhotoInput
+                    ref={photoInputRef}
+                    onError={setPhotoError}
+                    onPhoto={handlePhotoChange}
+                  />
+                </div>
+                {photoError && (
+                  <p className="small text-danger mt-2 mb-0" role="alert">
+                    {photoError}
+                  </p>
+                )}
+              </div>
               <div className="col-md-6">
                 <FormField
                   id="pet-profile-name"

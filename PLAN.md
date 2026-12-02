@@ -51,10 +51,24 @@ Build a Node validation script (npm run validate:foods) that checks src/data/pet
 ## Minimum for a Working App
 
 - **Pet profile:** Create a pet profile and associate each food record with one; decide whether v1 supports multiple pets.
-- **Durable data:** Choose reversible local-first storage; keep profiles and food records after reloads; validate required fields and surface save/load failures.
+- **Durable data:** Choose reversible local-first storage; keep profiles and food records after reloads; validate required fields and surface save/load failures. Built: the pet profile and photo are saved in the browser (`loadPetProfile`, `savePetProfile`); food records are not yet.
 - **Core verification:** Verify profile creation, reload persistence, and core food-log flows after storage is added.
 
 ## Later
+
+### Pet Photo Framing
+
+**Problem:** pet photos are cropped automatically to the center, so a face near an edge of a tall or wide photo can be cut off.
+
+**System limits:** only the cropped 320px image is saved, in this browser; the original photo is not kept.
+
+**Rules:** framing must work by touch (including pinch), mouse, trackpad, and keyboard. It applies wherever a pet photo can be changed, and leaving without saving keeps the previous photo.
+
+**Done when:** a user can position and zoom a chosen photo so the pet's face is framed as they want, on phone and desktop, and the saved avatar matches what they saw.
+
+**Open questions:** should the original be kept so a photo can be reframed later? Is a library worth adding for gestures?
+
+### Other
 
 - Let users enter an estimated age, a birthdate, or leave age unknown; calculate age from birthdate for future insights and recommendations.
 - Review the planned system dark theme after the light foundation is clean.

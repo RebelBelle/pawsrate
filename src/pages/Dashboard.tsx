@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import {
   Bone,
+  FilterX,
   LayoutGrid,
   List,
   MoreHorizontal,
   Pencil,
-  X,
 } from 'lucide-react';
 import {
   DrawerRateFood,
@@ -13,6 +13,9 @@ import {
 } from '../components/DrawerRateFood';
 import { Button } from '../components/Button';
 import { FormField } from '../components/FormField';
+import { PetPhotoButton } from '../components/PetPhotoButton';
+import { Tooltip } from '../components/Tooltip';
+import { loadPetProfile, savePetProfile } from '../utils/petProfileStorage';
 import {
   PetProfileModal,
   type PetProfile,
@@ -104,13 +107,11 @@ const createSampleFoodEntries = (): FoodFormData[] => [
 ];
 
 export const DashboardPage: React.FC = () => {
-  const [petProfile, setPetProfile] = useState<PetProfile>({
-    name: 'Peso',
-    age: '',
-    weight: '',
-    dietNotes: '',
-    knownSensitivities: '',
-  });
+  const [initialPetProfile] = useState(loadPetProfile);
+  const [petProfile, setPetProfile] = useState(initialPetProfile.profile);
+  const [petProfileError, setPetProfileError] = useState(
+    initialPetProfile.error,
+  );
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [drawerSession, setDrawerSession] = useState(0);
   const [editingFoodIndex, setEditingFoodIndex] = useState<number | null>(null);
@@ -163,7 +164,6 @@ export const DashboardPage: React.FC = () => {
     return matchesFilter && matchesSearch;
   });
   const isListView = foodLogView === 'list';
-  const petMonogram = petName.trim().slice(0, 2).toUpperCase();
   const petProfileDetails = [
     { label: 'Age', value: petProfile.age },
     { label: 'Weight', value: petProfile.weight },
@@ -174,8 +174,14 @@ export const DashboardPage: React.FC = () => {
     },
   ];
 
-  const handleSavePetProfile = (updatedPetProfile: PetProfile) =>
+  const handleSavePetProfile = (updatedPetProfile: PetProfile) => {
     setPetProfile(updatedPetProfile);
+    setPetProfileError(
+      savePetProfile(updatedPetProfile)
+        ? ''
+        : "Your changes couldn't be saved in this browser",
+    );
+  };
 
   const handleFoodFilterToggle = (filter: FoodLogFilter) => {
     if (filter === 'all') {
@@ -272,9 +278,14 @@ export const DashboardPage: React.FC = () => {
           <section className="card h-100" aria-labelledby="pet-profile-title">
             <div className="card-body">
               <div className="pet-profile-header">
-                <div className="pet-monogram" aria-hidden="true">
-                  {petMonogram}
-                </div>
+                <PetPhotoButton
+                  name={petName}
+                  photo={petProfile.photo}
+                  onError={setPetProfileError}
+                  onPhotoChange={(photo) =>
+                    handleSavePetProfile({ ...petProfile, photo })
+                  }
+                />
                 <div className="flex-grow-1">
                   <h2 id="pet-profile-title" className="dashboard-title mb-1">
                     {petName}
@@ -293,6 +304,11 @@ export const DashboardPage: React.FC = () => {
                   <Pencil size={16} aria-hidden="true" />
                 </Button>
               </div>
+              {petProfileError && (
+                <p className="small text-danger mt-3 mb-0" role="alert">
+                  {petProfileError}
+                </p>
+              )}
               <dl className="pet-profile-details">
                 {petProfileDetails.map(({ label, value }) => (
                   <div key={label}>
@@ -359,8 +375,8 @@ export const DashboardPage: React.FC = () => {
             )}
           </div>
           {loggedFoods.length > 0 && (
-            <div className="food-log-controls">
-              <div className="food-log-search">
+            <div className="row g-2 align-items-lg-center">
+              <div className="col-12 col-lg">
                 <FormField
                   id="food-log-search"
                   label="Search Food Log"
@@ -371,7 +387,7 @@ export const DashboardPage: React.FC = () => {
                   onChange={(event) => setFoodSearchQuery(event.target.value)}
                 />
               </div>
-              <div className="food-log-filters">
+              <div className="col-12 col-lg-auto d-flex align-items-start gap-2">
                 <div
                   className="d-flex flex-wrap gap-2"
                   role="group"
@@ -391,14 +407,16 @@ export const DashboardPage: React.FC = () => {
                     </Button>
                   ))}
                 </div>
-                <Button
-                  size="sm"
-                  className="btn-light ms-auto"
-                  aria-label="Clear Search and Filters"
-                  disabled={!hasActiveFoodLogFilters}
-                  onClick={handleClearFoodLogFilters}>
-                  <X size={16} aria-hidden="true" />
-                </Button>
+                <Tooltip className="ms-auto" title="Clear Search and Filters">
+                  <Button
+                    size="sm"
+                    className="btn-light"
+                    aria-label="Clear Search and Filters"
+                    disabled={!hasActiveFoodLogFilters}
+                    onClick={handleClearFoodLogFilters}>
+                    <FilterX size={16} aria-hidden="true" />
+                  </Button>
+                </Tooltip>
               </div>
             </div>
           )}

@@ -80,7 +80,7 @@
   gap: var(--space-lg);
 }
 
-.pet-monogram {
+.pet-avatar {
   align-items: center;
   background: var(--bs-gradient);
   border-radius: 50%;
@@ -91,7 +91,43 @@
   font-weight: v.$font-weight-bold;
   height: 5.5rem;
   justify-content: center;
+  overflow: hidden;
   width: 5.5rem;
+
+  img {
+    height: 100%;
+    object-fit: cover;
+    width: 100%;
+  }
+}
+
+.pet-photo-button {
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  display: block;
+  padding: 0;
+  position: relative;
+
+  &:focus-visible {
+    outline: 2px solid v.$plum;
+    outline-offset: 3px;
+  }
+}
+
+.pet-photo-badge {
+  align-items: center;
+  background: v.$white;
+  border-radius: 50%;
+  bottom: -2px;
+  box-shadow: v.$card-box-shadow;
+  color: v.$primary;
+  display: flex;
+  height: 2rem;
+  justify-content: center;
+  position: absolute;
+  right: -2px;
+  width: 2rem;
 }
 
 .pet-profile-details,
@@ -169,28 +205,6 @@
   flex-wrap: wrap;
   gap: var(--space-lg);
   justify-content: space-between;
-}
-
-.food-log-controls {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-
-  @media (width >= 992px) {
-    align-items: center;
-    flex-direction: row;
-  }
-}
-
-.food-log-filters {
-  align-items: flex-start;
-  display: flex;
-  gap: var(--space-md);
-}
-
-.food-log-search {
-  flex-grow: 1;
-  min-width: 18rem;
 }
 
 .food-log-grid {
