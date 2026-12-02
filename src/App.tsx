@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   BrowserRouter,
   Routes,
@@ -21,7 +21,13 @@ interface AppLayoutProps {
   onLogout: () => void;
 }
 
-const appRoutePaths = ['/', '/login', '/signup', '/dashboard', '/settings'];
+const pageTitles: Record<string, string> = {
+  '/': 'PawsRate',
+  '/login': 'Sign In | PawsRate',
+  '/signup': 'Create Account | PawsRate',
+  '/dashboard': 'Dashboard | PawsRate',
+  '/settings': 'Settings | PawsRate',
+};
 const footerRoutePaths = ['/', '/login', '/signup'];
 
 const SiteFooter: React.FC = () => (
@@ -39,9 +45,18 @@ const AppLayout: React.FC<AppLayoutProps> = ({ isAuthenticated, onLogout }) => {
   const shouldShowFooter = footerRoutePaths.some(
     (path) => matchPath({ path, end: true }, pathname) !== null,
   );
-  const isNotFoundPage = !appRoutePaths.some(
+  const currentPath = Object.keys(pageTitles).find(
     (path) => matchPath({ path, end: true }, pathname) !== null,
   );
+  const isNotFoundPage = currentPath === undefined;
+  const pageTitle =
+    currentPath === undefined
+      ? 'Page Not Found | PawsRate'
+      : pageTitles[currentPath];
+
+  useEffect(() => {
+    document.title = pageTitle;
+  }, [pageTitle]);
 
   return (
     <div className="d-flex min-vh-100 flex-column">

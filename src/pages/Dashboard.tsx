@@ -7,6 +7,7 @@ import {
 import { Button } from '../components/Button';
 import { FormField } from '../components/FormField';
 import { Tooltip } from '../components/Tooltip';
+import { useMediaQuery } from '../utils/useMediaQuery';
 import { loadPetProfile, savePetProfile } from '../utils/petProfileStorage';
 import { PetProfileEditor } from '../components/PetProfileEditor';
 import { SegmentedControl } from '../components/SegmentedControl';
@@ -163,6 +164,7 @@ export const DashboardPage: React.FC = () => {
 
     return matchesFilter && matchesSearch;
   });
+  const isDesktop = useMediaQuery('(min-width: 992px)');
   const isListView = foodLogView === 'list';
   const handleSavePetProfile = (updatedPetProfile: PetProfile) => {
     setPetProfile(updatedPetProfile);
@@ -246,59 +248,62 @@ export const DashboardPage: React.FC = () => {
     setIsSampleDataLoaded(true);
   };
 
+  const heroColumn = (
+    <div key="hero" className="col-12 col-lg-7">
+      <header className="dashboard-hero">
+        <Bone className="dashboard-hero-icon" aria-hidden="true" />
+        <h1 className="dashboard-hero-title">What's on {petName}'s menu?</h1>
+        <p className="dashboard-hero-text">
+          Log each new food and how {petName} took to it.
+        </p>
+        <Button className="btn-light" onClick={handleOpenNewFood}>
+          Rate a New Food
+        </Button>
+      </header>
+    </div>
+  );
+
+  const profileColumn = (
+    <div key="profile" className="col-12 col-lg-5">
+      <section className="card h-100" aria-label="Pet Profile">
+        <div className="card-body">
+          <PetProfileEditor
+            error={petProfileError}
+            profile={petProfile}
+            onError={setPetProfileError}
+            onSave={handleSavePetProfile}>
+            <h3 className="visually-hidden">At a Glance</h3>
+            <dl className="dashboard-stats">
+              <div>
+                <dt>Foods Logged</dt>
+                <dd className="dashboard-stat-value">{loggedFoods.length}</dd>
+              </div>
+              <div>
+                <dt>Loved</dt>
+                <dd className="dashboard-stat-value">{lovedCount}</dd>
+                <dd title={formatRatedShare(lovedCount)}>
+                  {formatRatedShare(lovedCount)}
+                </dd>
+              </div>
+              <div>
+                <dt>Not a Fan</dt>
+                <dd className="dashboard-stat-value">{notFanCount}</dd>
+                <dd title={formatRatedShare(notFanCount)}>
+                  {formatRatedShare(notFanCount)}
+                </dd>
+              </div>
+            </dl>
+          </PetProfileEditor>
+        </div>
+      </section>
+    </div>
+  );
+
   return (
     <div className="dashboard">
       <div className="row g-3 g-lg-4 mb-4 mb-lg-5">
-        <div className="col-12 col-lg-7">
-          <header className="dashboard-hero">
-            <Bone className="dashboard-hero-icon" aria-hidden="true" />
-            <h1 className="dashboard-hero-title">
-              What's on {petName}'s menu?
-            </h1>
-            <p className="dashboard-hero-text">
-              Log each new food and how {petName} took to it.
-            </p>
-            <Button className="btn-light" onClick={handleOpenNewFood}>
-              Rate a New Food
-            </Button>
-          </header>
-        </div>
-
-        <div className="col-12 col-lg-5 order-lg-first">
-          <section className="card h-100" aria-label="Pet Profile">
-            <div className="card-body">
-              <PetProfileEditor
-                error={petProfileError}
-                profile={petProfile}
-                onError={setPetProfileError}
-                onSave={handleSavePetProfile}>
-                <h3 className="visually-hidden">At a Glance</h3>
-                <dl className="dashboard-stats">
-                  <div>
-                    <dt>Foods Logged</dt>
-                    <dd className="dashboard-stat-value">
-                      {loggedFoods.length}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Loved</dt>
-                    <dd className="dashboard-stat-value">{lovedCount}</dd>
-                    <dd title={formatRatedShare(lovedCount)}>
-                      {formatRatedShare(lovedCount)}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Not a Fan</dt>
-                    <dd className="dashboard-stat-value">{notFanCount}</dd>
-                    <dd title={formatRatedShare(notFanCount)}>
-                      {formatRatedShare(notFanCount)}
-                    </dd>
-                  </div>
-                </dl>
-              </PetProfileEditor>
-            </div>
-          </section>
-        </div>
+        {/* Reading and Tab order match what's on screen at every width. */}
+        {isDesktop ? [profileColumn, heroColumn] : [heroColumn, profileColumn]}
       </div>
 
       <section aria-labelledby="food-log-title">
