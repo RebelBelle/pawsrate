@@ -48,7 +48,7 @@ Build a Node validation script (npm run validate:foods) that checks src/data/pet
 
 "Add a 'Can't find it? Add custom food' option at the bottom of the autocomplete dropdown that lets the user enter a custom food name/brand, saving it to localStorage with verified: false so logging is never blocked. Also build a CLI batch importer (scripts/import-foods.js) that accepts a raw JSON/CSV file, maps brand aliases to canonical names, strips weight/packaging strings via regex, flags >85% fuzzy duplicates for manual review, generates deterministic slug IDs, and validates the merged output with npm run validate:foods."
 
-## Pet Profile (current focus)
+## Pet Profile (done)
 
 **Problem:** weight and age are free text, so they accept anything and age goes out of date. Species is always Dog, and sensitivities are one block of text that foods cannot be matched against.
 
@@ -72,6 +72,55 @@ Build a Node validation script (npm run validate:foods) that checks src/data/pet
 
 **Open questions:** should v1 support multiple pets?
 
+## Save Celebration (done)
+
+**Problem:** saving user-entered content gives no feedback beyond the form closing, so it feels flat and people cannot be sure it worked.
+
+**System limits:** the profile and photo are saved in the browser; food records last only until reload. New foods cannot be saved until food suggestions exist, so only edits to foods can be celebrated today.
+
+**Rules:**
+
+- Celebrate only after a save succeeds; a failed save shows its error and nothing else.
+- Never block or delay the next action, and never move page content.
+- Every save, create, and delete is confirmed by a toast (next task). Celebrations are extra, and only for these moments:
+
+| Moment                                                                            | Celebration      |
+| --------------------------------------------------------------------------------- | ---------------- |
+| Photo added or changed                                                            | Pet reaction     |
+| Profile created, or an edit changes at least one detail                           | Pet reaction     |
+| Food created as Loved It, or an edit changes its rating to Loved It               | Burst            |
+| Any other food create or edit, including Not a Fan, Meh, Still Testing, and notes | None, toast only |
+| Photo removed, or anything deleted                                                | None, toast only |
+| Save failed                                                                       | None, error only |
+
+- The pet's comments appear only on the profile card, never on food cards.
+- Never run two celebrations at once; the newest one replaces the last.
+- Respect reduced-motion settings and announce the save to screen readers.
+- Add no dependency unless it clearly earns its size.
+
+**Done when:** saving a profile, photo, or food rating feels rewarding, is clearly confirmed for everyone, and stays pleasant when repeated many times.
+
+**Built:** the moments above (`celebration.ts`, `SaveBubble`, `TreatBurst`). Until toasts exist, plain saves are only announced to screen readers.
+
+**Open questions:** should first-time moments, such as the first photo or the tenth food, get something bigger?
+
+## Toasts (current focus)
+
+**Problem:** saves, creates, and deletes have no consistent visible confirmation.
+
+**System limits:** a message for screen readers already exists in the Dashboard (`celebration.detail`); the toast should become its one source so nothing is announced twice.
+
+**Rules:**
+
+- Appears in the bottom right corner for every successful save, create, and delete, alongside any celebration.
+- Says plainly what happened, such as "Profile saved" or "Food saved". It may add a playful line; "Tail wags all around!" is saved for this, with Loved It as the likely fit.
+- Must not cover controls on phones, take focus, or stack endlessly; people get enough time to read it and can dismiss it.
+- Errors stay next to what failed.
+- Deletes offer no undo; the confirmation before deleting is the safeguard.
+- Edit forms cannot be saved until something has changed. Where that cannot be relied on, raise it and decide case by case.
+
+**Done when:** every successful save, create, and delete is confirmed the same way, visually and to screen readers.
+
 ## Minimum for a Working App
 
 - **Pet profile:** Create a pet profile and associate each food record with one; decide whether v1 supports multiple pets.
@@ -94,9 +143,9 @@ Build a Node validation script (npm run validate:foods) that checks src/data/pet
 
 ### Other
 
+- **Reminder, treat icons:** the fish, cookie, star, bone, and drumstick icons tried for the save celebration are cute; look for other places in the app to use them.
 - **First-time pet setup:** a new user creates a pet profile through its own onboarding flow, separate from editing. Done when a new user can reach a usable profile with only the required fields, and skip the rest. Open question: does this wait for account creation?
 - **Breed, sex, and spayed/neutered:** record these on the pet profile if the app will use them, for example to surface breed-specific foods. Open questions: how to handle mixed or unknown breeds, and what each field would change in the app.
-- **Delight on save:** once the pet profile is complete, make saving user-entered content (profile, photo, ratings) feel rewarding without slowing people down or ignoring reduced-motion settings.
 - Review the planned system dark theme after the light foundation is clean.
 - Add automated tests when records or persistence introduce behavior that needs regression coverage.
 - Relevant Reminders / Watchlist (Optional)

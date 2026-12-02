@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import type { Celebration } from '../utils/celebration';
 import type { PetProfile } from '../utils/petProfile';
 import { PetPhotoButton } from './PetPhotoButton';
 import { PetProfileForm } from './PetProfileForm';
@@ -8,6 +9,7 @@ interface PetProfileEditorProps {
   children: React.ReactNode;
   error: string;
   profile: PetProfile;
+  reaction: Celebration | null;
   onError: (message: string) => void;
   onSave: (profile: PetProfile) => void;
 }
@@ -16,6 +18,7 @@ export const PetProfileEditor: React.FC<PetProfileEditorProps> = ({
   children,
   error,
   profile,
+  reaction,
   onError,
   onSave,
 }) => {
@@ -39,6 +42,7 @@ export const PetProfileEditor: React.FC<PetProfileEditorProps> = ({
     <PetPhotoButton
       name={profile.name}
       photo={profile.photo}
+      reaction={reaction}
       onError={onError}
       onPhotoChange={(photo) => onSave({ ...profile, photo })}
     />

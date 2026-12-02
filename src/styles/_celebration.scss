@@ -1,0 +1,235 @@
+@use 'variables' as v;
+
+@property --ring-angle {
+  inherits: false;
+  initial-value: 0deg;
+  syntax: '<angle>';
+}
+
+// Save Bubble
+
+.save-bubble {
+  animation: save-bubble 3.6s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  background: v.$plum;
+  border-radius: var(--bs-border-radius-lg) var(--bs-border-radius-lg)
+    var(--bs-border-radius-lg) 2px;
+  color: v.$white;
+  font-weight: v.$font-weight-bold;
+  left: 4rem;
+  line-height: var(--line-height-tight);
+  padding: var(--space-md) var(--space-lg);
+  pointer-events: none;
+  position: absolute;
+  text-align: left;
+  top: -1.5rem;
+  transform-origin: 0 100%;
+  white-space: nowrap;
+  z-index: 5;
+}
+
+@keyframes save-bubble {
+  0% {
+    opacity: 0;
+    transform: scale(0);
+  }
+
+  10%,
+  90% {
+    opacity: 1;
+    transform: none;
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+// Pet Reaction
+
+.pet-reaction {
+  display: block;
+  isolation: isolate;
+  position: relative;
+
+  .pet-avatar {
+    animation: pet-hop 0.9s ease-in-out 0.1s both;
+  }
+
+  &::before {
+    animation: pet-ring 2.4s ease-out 0.1s both;
+    background: conic-gradient(
+      from -90deg,
+      v.$primary,
+      #ec4899 var(--ring-angle),
+      transparent var(--ring-angle)
+    );
+    border-radius: 50%;
+    content: '';
+    inset: -5px;
+    position: absolute;
+    z-index: -1;
+  }
+}
+
+@keyframes pet-hop {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  18% {
+    transform: translateY(-14px) rotate(-8deg);
+  }
+
+  34% {
+    transform: none;
+  }
+
+  50% {
+    transform: translateY(-8px) rotate(8deg);
+  }
+
+  66% {
+    transform: none;
+  }
+
+  78% {
+    transform: rotate(-5deg);
+  }
+
+  90% {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes pet-ring {
+  0% {
+    --ring-angle: 0deg;
+
+    opacity: 1;
+  }
+
+  45%,
+  75% {
+    --ring-angle: 360deg;
+
+    opacity: 1;
+  }
+
+  100% {
+    --ring-angle: 360deg;
+
+    opacity: 0;
+  }
+}
+
+// Treat Burst
+
+.treat-burst-anchor {
+  left: 50%;
+  position: absolute;
+  top: 50%;
+}
+
+.treat-burst {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: fixed;
+  z-index: 1080;
+}
+
+.treat-burst-piece {
+  animation: treat-burst 2.8s calc(var(--burst-delay) + 0.25s) both;
+  color: v.$primary;
+  left: var(--burst-from-x);
+  line-height: 0;
+  position: absolute;
+  top: var(--burst-from-y);
+
+  &:nth-child(5n + 2) {
+    color: #ec4899;
+  }
+
+  &:nth-child(5n + 3) {
+    color: v.$plum;
+  }
+
+  &:nth-child(5n + 4) {
+    color: v.$warning;
+  }
+
+  &:nth-child(5n) {
+    color: v.$success;
+  }
+}
+
+// Fewer pieces on phones, so the smaller screen isn't cluttered.
+@media (width < 576px) {
+  .treat-burst-piece:nth-child(even) {
+    display: none;
+  }
+}
+
+.treat-burst-paper {
+  background: currentcolor;
+  border-radius: 1px;
+  display: block;
+  height: 14px;
+  width: 7px;
+
+  .treat-burst-piece:nth-child(3n) > & {
+    border-radius: 50%;
+    height: 9px;
+    width: 9px;
+  }
+}
+
+@keyframes treat-burst {
+  0% {
+    animation-timing-function: cubic-bezier(0.1, 0.75, 0.3, 1);
+    opacity: 0;
+    transform: scale(0);
+  }
+
+  4% {
+    opacity: 1;
+  }
+
+  35% {
+    animation-timing-function: cubic-bezier(0.4, 0, 0.8, 0.7);
+    transform: translate(
+        calc(var(--burst-to-x) - var(--burst-from-x)),
+        var(--burst-rise)
+      )
+      rotate(var(--burst-turn)) scale(var(--burst-size));
+  }
+
+  80% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(
+        calc(var(--burst-to-x) - var(--burst-from-x)),
+        var(--burst-fall)
+      )
+      rotate(calc(var(--burst-turn) * 2)) rotateX(720deg)
+      scale(var(--burst-size));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .save-bubble,
+  .pet-reaction .pet-avatar,
+  .pet-reaction::before {
+    animation: none;
+  }
+
+  .pet-reaction::before,
+  .treat-burst {
+    display: none;
+  }
+}

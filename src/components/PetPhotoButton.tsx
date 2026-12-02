@@ -1,11 +1,14 @@
 import React, { useEffect, useRef } from 'react';
 import { Camera } from 'lucide-react';
 import { PetAvatar } from './PetAvatar';
+import type { Celebration } from '../utils/celebration';
 import { PetPhotoInput } from './PetPhotoInput';
+import { SaveBubble } from './SaveBubble';
 
 interface PetPhotoButtonProps {
   name: string;
   photo: string;
+  reaction: Celebration | null;
   onError: (message: string) => void;
   onPhotoChange: (photo: string) => void;
 }
@@ -13,6 +16,7 @@ interface PetPhotoButtonProps {
 export const PetPhotoButton: React.FC<PetPhotoButtonProps> = ({
   name,
   photo,
+  reaction,
   onError,
   onPhotoChange,
 }) => {
@@ -46,7 +50,11 @@ export const PetPhotoButton: React.FC<PetPhotoButtonProps> = ({
         className="pet-photo-button"
         aria-label={photo ? `Photo Options for ${name}` : 'Upload Pet Photo'}
         {...menuProps}>
-        <PetAvatar name={name} photo={photo} />
+        <span
+          key={reaction?.id}
+          className={reaction ? 'pet-reaction' : undefined}>
+          <PetAvatar name={name} photo={photo} />
+        </span>
         <span className="pet-photo-badge">
           <Camera size={16} aria-hidden="true" />
         </span>
@@ -71,6 +79,7 @@ export const PetPhotoButton: React.FC<PetPhotoButtonProps> = ({
           </li>
         </ul>
       )}
+      {reaction && <SaveBubble key={reaction.id} message={reaction.message} />}
       <PetPhotoInput
         ref={inputRef}
         onError={onError}

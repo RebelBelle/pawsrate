@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Bone, FilterX, LayoutGrid, List, MoreHorizontal } from 'lucide-react';
 import {
   DrawerRateFood,
@@ -6,11 +6,17 @@ import {
 } from '../components/DrawerRateFood';
 import { Button } from '../components/Button';
 import { FormField } from '../components/FormField';
+import { TreatBurst } from '../components/TreatBurst';
 import { Tooltip } from '../components/Tooltip';
 import { useMediaQuery } from '../utils/useMediaQuery';
 import { loadPetProfile, savePetProfile } from '../utils/petProfileStorage';
 import { PetProfileEditor } from '../components/PetProfileEditor';
 import { SegmentedControl } from '../components/SegmentedControl';
+import {
+  celebrateFood,
+  celebrateProfile,
+  type Celebration,
+} from '../utils/celebration';
 import { toDateString } from '../utils/date';
 import type { PetProfile } from '../utils/petProfile';
 
@@ -19,6 +25,8 @@ const RATING_LABELS: Record<string, string> = {
   not_fan: 'Not a Fan',
   neutral: 'Meh / Neutral',
 };
+
+const CELEBRATION_MS = 4000;
 
 type FoodLogFilter = 'all' | 'loved' | 'neutral' | 'not_fan' | 'still_testing';
 
@@ -113,6 +121,7 @@ export const DashboardPage: React.FC = () => {
   const [petProfileError, setPetProfileError] = useState(
     initialPetProfile.error,
   );
+  const [celebration, setCelebration] = useState<Celebration | null>(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [drawerSession, setDrawerSession] = useState(0);
   const [editingFoodIndex, setEditingFoodIndex] = useState<number | null>(null);
@@ -166,13 +175,25 @@ export const DashboardPage: React.FC = () => {
   });
   const isDesktop = useMediaQuery('(min-width: 992px)');
   const isListView = foodLogView === 'list';
+  useEffect(() => {
+    if (!celebration) return;
+
+    const timer = setTimeout(() => setCelebration(null), CELEBRATION_MS);
+    return () => clearTimeout(timer);
+  }, [celebration]);
+
+  const celebrate = (content: Omit<Celebration, 'id'>) =>
+    setCelebration((current) => ({ ...content, id: (current?.id ?? 0) + 1 }));
+
   const handleSavePetProfile = (updatedPetProfile: PetProfile) => {
+    const isSaved = savePetProfile(updatedPetProfile);
+
     setPetProfile(updatedPetProfile);
     setPetProfileError(
-      savePetProfile(updatedPetProfile)
-        ? ''
-        : "Your changes couldn't be saved in this browser",
+      isSaved ? '' : "Your changes couldn't be saved in this browser",
     );
+    if (isSaved) celebrate(celebrateProfile(petProfile, updatedPetProfile));
+    else setCelebration(null);
   };
 
   const handleFoodFilterToggle = (filter: FoodLogFilter) => {
@@ -204,6 +225,10 @@ export const DashboardPage: React.FC = () => {
   };
 
   const handleSaveFood = (food: FoodFormData) => {
+    const savedIndex = editingFoodIndex ?? loggedFoods.length;
+    const isNewRating = loggedFoods[savedIndex]?.rating !== food.rating;
+
+    celebrate(celebrateFood(savedIndex, food.rating, isNewRating));
     setLoggedFoods((current) =>
       editingFoodIndex === null
         ? [...current, food]
@@ -231,6 +256,7 @@ export const DashboardPage: React.FC = () => {
   const handleConfirmFoodDeletion = () => {
     if (!pendingFoodDeletion) return;
 
+    setCelebration(null);
     setLoggedFoods((current) =>
       current.filter((_, index) => index !== pendingFoodDeletion.index),
     );
@@ -270,6 +296,7 @@ export const DashboardPage: React.FC = () => {
           <PetProfileEditor
             error={petProfileError}
             profile={petProfile}
+            reaction={celebration?.target === 'pet' ? celebration : null}
             onError={setPetProfileError}
             onSave={handleSavePetProfile}>
             <h3 className="visually-hidden">At a Glance</h3>
@@ -301,6 +328,15 @@ export const DashboardPage: React.FC = () => {
 
   return (
     <div className="dashboard">
+      <p className="visually-hidden" role="status">
+        {celebration && (
+          <span key={celebration.id}>
+            {[celebration.detail, celebration.message]
+              .filter(Boolean)
+              .join('. ')}
+          </span>
+        )}
+      </p>
       <div className="row g-3 g-lg-4 mb-4 mb-lg-5">
         {/* Reading and Tab order match what's on screen at every width. */}
         {isDesktop ? [profileColumn, heroColumn] : [heroColumn, profileColumn]}
@@ -408,8 +444,14 @@ export const DashboardPage: React.FC = () => {
                   'bg-secondary-subtle text-secondary-emphasis')
                 : 'bg-secondary-subtle text-secondary-emphasis';
               const ratingBadge = (
-                <span className={`badge ${ratingBadgeClass}`}>
-                  {ratingLabel}
+                <span className="food-entry-rating">
+                  <span className={`badge ${ratingBadgeClass}`}>
+                    {ratingLabel}
+                  </span>
+                  {celebration?.target === 'food' &&
+                    celebration.foodIndex === index && (
+                      <TreatBurst key={celebration.id} />
+                    )}
                 </span>
               );
               const entryDate = (
