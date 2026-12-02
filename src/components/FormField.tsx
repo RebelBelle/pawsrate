@@ -17,6 +17,7 @@ interface InputFormFieldProps
     FormFieldBaseProps,
     Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
   as?: 'input';
+  error?: string;
   type: React.HTMLInputTypeAttribute;
   showPasswordToggle?: boolean;
   onTogglePassword?: () => void;
@@ -122,10 +123,15 @@ export const FormField: React.FC<FormFieldProps> = (props) => {
     onTogglePassword,
     isPasswordVisible = false,
     className = '',
+    error,
     helpText,
     helpTextId,
     ...inputProps
   } = props;
+  const errorId = error ? `${inputProps.id}-error` : undefined;
+  const describedBy = [inputProps['aria-describedby'], errorId]
+    .filter(Boolean)
+    .join(' ');
   const Icon = type === 'email' ? Mail : type === 'password' ? Lock : null;
   const showPasswordToggleButton =
     type === 'password' && showPasswordToggle && Boolean(onTogglePassword);
@@ -134,6 +140,8 @@ export const FormField: React.FC<FormFieldProps> = (props) => {
       type={type === 'password' && isPasswordVisible ? 'text' : type}
       className={['form-control', className].filter(Boolean).join(' ')}
       {...inputProps}
+      aria-describedby={describedBy || undefined}
+      aria-invalid={error ? true : inputProps['aria-invalid']}
     />
   );
 
@@ -169,6 +177,11 @@ export const FormField: React.FC<FormFieldProps> = (props) => {
         </div>
       ) : (
         input
+      )}
+      {error && (
+        <p id={errorId} className="small text-danger mt-1 mb-0" role="alert">
+          {error}
+        </p>
       )}
       {helpText && (
         <div id={helpTextId} className="form-text">

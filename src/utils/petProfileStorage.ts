@@ -16,6 +16,7 @@ const DEFAULT_PROFILE: PetProfile = {
   birthdate: '',
   approximateAge: null,
   weight: null,
+  weightUnit: 'lb',
   sensitivities: [],
   dietNotes: '',
 };
@@ -53,21 +54,28 @@ const readProfile = (saved: SavedValues): PetProfile => {
   };
 
   if ('knownSensitivities' in saved) {
+    const migrated = migrateLegacyFields(
+      readText(saved.age),
+      readText(saved.weight),
+      readText(saved.knownSensitivities),
+      readText(saved.dietNotes),
+    );
     return {
       ...shared,
-      ...migrateLegacyFields(
-        readText(saved.age),
-        readText(saved.weight),
-        readText(saved.knownSensitivities),
-        readText(saved.dietNotes),
-      ),
+      ...migrated,
+      weightUnit: migrated.weight?.unit ?? DEFAULT_PROFILE.weightUnit,
     };
   }
 
+  const weight = readWeight(saved.weight);
   return {
     ...shared,
     approximateAge: readApproximateAge(saved.approximateAge),
-    weight: readWeight(saved.weight),
+    weight,
+    weightUnit:
+      saved.weightUnit === 'lb' || saved.weightUnit === 'kg'
+        ? saved.weightUnit
+        : (weight?.unit ?? DEFAULT_PROFILE.weightUnit),
     sensitivities: Array.isArray(saved.sensitivities)
       ? saved.sensitivities.filter((item) => typeof item === 'string')
       : [],

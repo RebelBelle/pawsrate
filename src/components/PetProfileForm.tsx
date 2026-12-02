@@ -10,6 +10,7 @@ import {
   validateWeight,
   type PetProfile,
 } from '../utils/petProfile';
+import { isComposingText } from '../utils/keyboard';
 import { Button } from './Button';
 import { PetAgeFields } from './PetAgeFields';
 import { PetDietNotesField } from './PetDietNotesField';
@@ -29,7 +30,7 @@ const createDraft = (profile: PetProfile) => ({
   name: profile.name,
   species: profile.species,
   age: createAgeDraft(profile),
-  weight: createWeightDraft(profile.weight, 'lb'),
+  weight: createWeightDraft(profile.weight, profile.weightUnit),
   sensitivities: { items: profile.sensitivities, pending: '' },
   dietNotes: profile.dietNotes,
 });
@@ -122,6 +123,7 @@ export const PetProfileForm: React.FC<PetProfileFormProps> = ({
       name: draft.name.trim(),
       species: draft.species,
       weight: parseWeightDraft(draft.weight),
+      weightUnit: draft.weight.unit,
       sensitivities: addSensitivity(
         draft.sensitivities.items,
         draft.sensitivities.pending,
@@ -154,7 +156,8 @@ export const PetProfileForm: React.FC<PetProfileFormProps> = ({
       noValidate
       onKeyDown={(event) => {
         const isInMenu = (event.target as Element).closest('.dropdown');
-        if (event.key !== 'Escape' || isInMenu) return;
+        if (event.key !== 'Escape' || isInMenu || isComposingText(event))
+          return;
         if (view === 'food') setView('basics');
         else onCancel();
       }}

@@ -22,6 +22,7 @@ export interface PetProfile {
   birthdate: string;
   approximateAge: ApproximateAge | null;
   weight: PetWeight | null;
+  weightUnit: WeightUnit;
   sensitivities: string[];
   dietNotes: string;
 }

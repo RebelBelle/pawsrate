@@ -6,21 +6,21 @@
   border-radius: v.$border-radius;
   display: inline-flex;
 
-  > button {
+  > label {
     align-items: center;
-    background: transparent;
-    border: 0;
     color: v.$plum;
+    cursor: pointer;
     display: inline-flex;
     font-size: v.$font-size-base * 0.875;
     font-weight: var(--font-weight-semibold);
     gap: var(--space-sm);
     padding: v.$input-btn-padding-y-sm v.$input-btn-padding-x-sm;
+    position: relative;
     transition:
       background-color var(--transition-fast),
       color var(--transition-fast);
 
-    + button {
+    + label {
       border-left: 1px solid v.$plum;
     }
 
@@ -38,12 +38,12 @@
       background: var(--bs-secondary-bg);
     }
 
-    &:focus-visible {
+    &:has(:focus-visible) {
       outline: 2px solid v.$primary;
       outline-offset: 3px;
     }
 
-    &[aria-pressed='true'] {
+    &:has(:checked) {
       background: v.$plum;
       color: v.$white;
     }

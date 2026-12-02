@@ -22,6 +22,10 @@ interface FormPanelProps {
   showConfirmPassword?: boolean;
 }
 
+type FormErrors = Partial<
+  Record<'email' | 'password' | 'confirm-password', string>
+>;
+
 /**
  * FormPanel - Reusable auth form component supporting login and signup
  * All styles managed through CSS variables and SCSS classes
@@ -46,10 +50,40 @@ export const FormPanel: React.FC<FormPanelProps> = ({
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [showConfirmPasswordView, setShowConfirmPasswordView] =
     useState<boolean>(false);
+  const [errors, setErrors] = useState<FormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+
+  const clearError = (field: keyof FormErrors) =>
+    setErrors((current) => ({ ...current, [field]: undefined }));
+
+  const validate = (form: HTMLFormElement): FormErrors => {
+    const emailInput = form.elements.namedItem('email') as HTMLInputElement;
+    const nextErrors: FormErrors = {};
+
+    if (!email.trim()) nextErrors.email = 'Enter your email address';
+    else if (!emailInput.validity.valid) {
+      nextErrors.email = 'Enter a valid email address';
+    }
+    if (!password) nextErrors.password = 'Enter a password';
+    if (showConfirmPassword && password !== confirmPassword) {
+      nextErrors['confirm-password'] = 'Passwords must match';
+    }
+
+    return nextErrors;
+  };
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    const nextErrors = validate(e.currentTarget);
+    setErrors(nextErrors);
+    const [firstInvalidField] = Object.keys(nextErrors);
+    if (firstInvalidField) {
+      const field = e.currentTarget.elements.namedItem(firstInvalidField);
+      (field as HTMLInputElement).focus();
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
@@ -83,9 +117,14 @@ export const FormPanel: React.FC<FormPanelProps> = ({
           type="email"
           placeholder="you@email.com"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(e) => {
+            setEmail(e.target.value);
+            clearError('email');
+          }}
           required
-          aria-label="Email address"
+          name="email"
+          autoComplete="username"
+          error={errors.email}
         />
 
         {/* Password Field */}
@@ -95,9 +134,15 @@ export const FormPanel: React.FC<FormPanelProps> = ({
           type="password"
           placeholder="••••••••••••"
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          onChange={(e) => {
+            setPassword(e.target.value);
+            clearError('password');
+            clearError('confirm-password');
+          }}
           required
-          aria-label="Password"
+          name="password"
+          autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+          error={errors.password}
           isPasswordVisible={showPassword}
           showPasswordToggle={true}
           onTogglePassword={() => setShowPassword(!showPassword)}
@@ -111,9 +156,14 @@ export const FormPanel: React.FC<FormPanelProps> = ({
             type="password"
             placeholder="••••••••••••"
             value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
+            onChange={(e) => {
+              setConfirmPassword(e.target.value);
+              clearError('confirm-password');
+            }}
             required
-            aria-label="Confirm Password"
+            name="confirm-password"
+            autoComplete="new-password"
+            error={errors['confirm-password']}
             isPasswordVisible={showConfirmPasswordView}
             showPasswordToggle={true}
             onTogglePassword={() =>
@@ -128,6 +178,7 @@ export const FormPanel: React.FC<FormPanelProps> = ({
             <div className="form-panel__remember-left">
               <Checkbox
                 id="remember-me"
+                name="remember-me"
                 label="Remember me"
                 checked={rememberMe}
                 onChange={() => setRememberMe(!rememberMe)}

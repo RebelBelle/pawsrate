@@ -1,4 +1,5 @@
 import React, { useId, useState } from 'react';
+import { isComposingText } from '../utils/keyboard';
 import { FormField } from './FormField';
 
 const MIN_QUERY_LENGTH = 2;
@@ -59,6 +60,8 @@ export const FoodAutocomplete: React.FC<FoodAutocompleteProps> = ({
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (isComposingText(event)) return;
+
     if (event.key === 'Escape' && isDropdownOpen) {
       event.preventDefault();
       setIsOpen(false);

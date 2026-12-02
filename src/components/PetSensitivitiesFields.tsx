@@ -4,6 +4,7 @@ import {
   COMMON_SENSITIVITIES,
   type SensitivitiesDraft,
 } from '../utils/petProfile';
+import { isComposingText } from '../utils/keyboard';
 import { Button } from './Button';
 import { FormField } from './FormField';
 
@@ -64,6 +65,7 @@ export const PetSensitivitiesFields: React.FC<PetSensitivitiesFieldsProps> = ({
           }
           onKeyDown={(event) => {
             if (event.key !== 'Enter' || !draft.pending.trim()) return;
+            if (isComposingText(event)) return;
             event.preventDefault();
             handleAdd();
           }}

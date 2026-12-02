@@ -25,6 +25,7 @@ export const PetSpeciesField: React.FC<PetSpeciesFieldProps> = ({
     <SegmentedControl
       label="Species"
       options={SPECIES_OPTIONS}
+      required
       value={value}
       onChange={onChange}
     />
