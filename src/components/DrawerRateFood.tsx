@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { hasIncompleteInput } from '../utils/form';
 import { Button } from './Button';
 import { FormField } from './FormField';
 import {
@@ -77,9 +78,14 @@ export const DrawerRateFood: React.FC<DrawerRateFoodProps> = ({
   );
   const [selectedProduct, setSelectedProduct] =
     useState<FoodAutocompleteOption | null>(null);
+  const [hasPartialDate, setHasPartialDate] = useState(false);
+  const [dateError, setDateError] = useState('');
   const dialogRef = useRef<HTMLDialogElement>(null);
   const pressedBackdrop = useRef(false);
   const isEditing = initialFood !== undefined;
+  const hasChanges =
+    hasPartialDate || JSON.stringify(formData) !== JSON.stringify(initialFood);
+  const canSave = isEditing ? hasChanges : selectedProduct !== null;
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -104,6 +110,12 @@ export const DrawerRateFood: React.FC<DrawerRateFoodProps> = ({
   };
 
   const handleSave = () => {
+    if (dialogRef.current && hasIncompleteInput(dialogRef.current)) {
+      setDateError('Enter a complete date');
+      dialogRef.current.querySelector<HTMLElement>('#date-tried')?.focus();
+      return;
+    }
+
     onSave?.(formData);
   };
 
@@ -126,6 +138,9 @@ export const DrawerRateFood: React.FC<DrawerRateFoodProps> = ({
       style={{ width }}
       aria-labelledby="drawer-title"
       onClose={onClose}
+      onKeyUp={(event) =>
+        setHasPartialDate(hasIncompleteInput(event.currentTarget))
+      }
       onPointerDown={(event) => {
         pressedBackdrop.current = event.target === event.currentTarget;
       }}
@@ -293,12 +308,14 @@ export const DrawerRateFood: React.FC<DrawerRateFoodProps> = ({
               label="Date Tried"
               type="date"
               value={formData.dateTried}
-              onChange={(e) =>
+              error={dateError}
+              onChange={(e) => {
+                setDateError('');
                 setFormData((prev) => ({
                   ...prev,
                   dateTried: e.target.value,
-                }))
-              }
+                }));
+              }}
             />
           </div>
         </div>
@@ -322,9 +339,7 @@ export const DrawerRateFood: React.FC<DrawerRateFoodProps> = ({
         <Button className="btn-light" onClick={onClose}>
           Cancel
         </Button>
-        <Button
-          disabled={!isEditing && selectedProduct === null}
-          onClick={handleSave}>
+        <Button disabled={!canSave} onClick={handleSave}>
           {isEditing ? 'Save Changes' : 'Save'}
         </Button>
       </div>

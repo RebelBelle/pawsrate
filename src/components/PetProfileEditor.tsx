@@ -44,7 +44,9 @@ export const PetProfileEditor: React.FC<PetProfileEditorProps> = ({
       photo={profile.photo}
       reaction={reaction}
       onError={onError}
-      onPhotoChange={(photo) => onSave({ ...profile, photo })}
+      onPhotoChange={(photo) => {
+        if (photo !== profile.photo) onSave({ ...profile, photo });
+      }}
     />
   );
   const errorMessage = error && (

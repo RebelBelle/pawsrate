@@ -1,0 +1,65 @@
+@use 'variables' as v;
+
+// Bootstrap's toast, with a slower slide instead of its default quick fade.
+.toast {
+  --bs-toast-border-radius: var(--bs-border-radius-lg);
+  --bs-toast-font-size: 1rem;
+
+  font-weight: var(--font-weight-semibold);
+
+  &.fade {
+    transform: translateY(2.5rem);
+    transition:
+      opacity 0.3s ease-in,
+      transform 0.3s ease-in;
+  }
+
+  &.show:not(.showing) {
+    transform: none;
+    transition:
+      opacity 0.5s ease-out,
+      transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .btn-close {
+    font-size: 0.625rem;
+  }
+}
+
+.toast-icon {
+  align-items: center;
+  color: v.$white;
+  display: flex;
+  flex-shrink: 0;
+  height: 1.75rem;
+  justify-content: center;
+  width: 1.75rem;
+}
+
+.toast-timer {
+  display: block;
+  height: 4px;
+  transform-origin: left;
+
+  // Also the clock, so it keeps its duration when motion is reduced.
+  .toast.show:not(.showing) > & {
+    animation: toast-timer 5s linear both;
+    animation-duration: 5s !important;
+  }
+
+  .toast.show:is(:hover, :focus-within) > & {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes toast-timer {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-timer {
+    visibility: hidden;
+  }
+}

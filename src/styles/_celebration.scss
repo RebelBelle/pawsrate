@@ -124,15 +124,9 @@
   }
 }
 
-// Treat Burst
+// Confetti
 
-.treat-burst-anchor {
-  left: 50%;
-  position: absolute;
-  top: 50%;
-}
-
-.treat-burst {
+.confetti {
   inset: 0;
   overflow: hidden;
   pointer-events: none;
@@ -140,13 +134,15 @@
   z-index: 1080;
 }
 
-.treat-burst-piece {
-  animation: treat-burst 2.8s calc(var(--burst-delay) + 0.25s) both;
+.confetti-piece {
+  animation: confetti-fall var(--confetti-duration)
+    cubic-bezier(0.3, 0.2, 0.7, 0.8) calc(var(--confetti-delay) + 0.2s) both;
   color: v.$primary;
-  left: var(--burst-from-x);
+  left: var(--confetti-left);
   line-height: 0;
   position: absolute;
-  top: var(--burst-from-y);
+  top: -3rem;
+  will-change: transform;
 
   &:nth-child(5n + 2) {
     color: #ec4899;
@@ -165,59 +161,28 @@
   }
 }
 
+.confetti-paper {
+  background: currentcolor;
+  border-radius: 1px;
+  display: block;
+}
+
 // Fewer pieces on phones, so the smaller screen isn't cluttered.
 @media (width < 576px) {
-  .treat-burst-piece:nth-child(even) {
+  .confetti-piece:nth-child(even) {
     display: none;
   }
 }
 
-.treat-burst-paper {
-  background: currentcolor;
-  border-radius: 1px;
-  display: block;
-  height: 14px;
-  width: 7px;
-
-  .treat-burst-piece:nth-child(3n) > & {
-    border-radius: 50%;
-    height: 9px;
-    width: 9px;
-  }
-}
-
-@keyframes treat-burst {
-  0% {
-    animation-timing-function: cubic-bezier(0.1, 0.75, 0.3, 1);
-    opacity: 0;
-    transform: scale(0);
-  }
-
-  4% {
-    opacity: 1;
-  }
-
-  35% {
-    animation-timing-function: cubic-bezier(0.4, 0, 0.8, 0.7);
-    transform: translate(
-        calc(var(--burst-to-x) - var(--burst-from-x)),
-        var(--burst-rise)
-      )
-      rotate(var(--burst-turn)) scale(var(--burst-size));
-  }
-
-  80% {
-    opacity: 1;
+@keyframes confetti-fall {
+  50% {
+    transform: translate(var(--confetti-sway), 50vh)
+      rotate(calc(var(--confetti-turn) * 0.5));
   }
 
   100% {
-    opacity: 0;
-    transform: translate(
-        calc(var(--burst-to-x) - var(--burst-from-x)),
-        var(--burst-fall)
-      )
-      rotate(calc(var(--burst-turn) * 2)) rotateX(720deg)
-      scale(var(--burst-size));
+    transform: translate(calc(var(--confetti-sway) * -0.3), calc(100vh + 6rem))
+      rotate(var(--confetti-turn));
   }
 }
 
@@ -229,7 +194,7 @@
   }
 
   .pet-reaction::before,
-  .treat-burst {
+  .confetti {
     display: none;
   }
 }

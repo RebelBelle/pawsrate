@@ -4,7 +4,7 @@ interface SaveBubbleProps {
   message: string;
 }
 
-// Decorative: the page announces the same text to screen readers.
+// Decorative: the toast announces the save to screen readers.
 export const SaveBubble: React.FC<SaveBubbleProps> = ({ message }) => (
   <span className="save-bubble" aria-hidden="true">
     {message}

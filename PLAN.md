@@ -88,7 +88,7 @@ Build a Node validation script (npm run validate:foods) that checks src/data/pet
 | --------------------------------------------------------------------------------- | ---------------- |
 | Photo added or changed                                                            | Pet reaction     |
 | Profile created, or an edit changes at least one detail                           | Pet reaction     |
-| Food created as Loved It, or an edit changes its rating to Loved It               | Burst            |
+| Food created as Loved It, or an edit changes its rating to Loved It               | Confetti         |
 | Any other food create or edit, including Not a Fan, Meh, Still Testing, and notes | None, toast only |
 | Photo removed, or anything deleted                                                | None, toast only |
 | Save failed                                                                       | None, error only |
@@ -100,26 +100,28 @@ Build a Node validation script (npm run validate:foods) that checks src/data/pet
 
 **Done when:** saving a profile, photo, or food rating feels rewarding, is clearly confirmed for everyone, and stays pleasant when repeated many times.
 
-**Built:** the moments above (`celebration.ts`, `SaveBubble`, `TreatBurst`). Until toasts exist, plain saves are only announced to screen readers.
+**Built:** the moments above (`celebration.ts`, `SaveBubble`, `Confetti`).
 
 **Open questions:** should first-time moments, such as the first photo or the tenth food, get something bigger?
 
-## Toasts (current focus)
+## Toasts (done)
 
 **Problem:** saves, creates, and deletes have no consistent visible confirmation.
 
-**System limits:** a message for screen readers already exists in the Dashboard (`celebration.detail`); the toast should become its one source so nothing is announced twice.
+**System limits:** screen readers must hear each save once, from the toast only.
 
 **Rules:**
 
 - Appears in the bottom right corner for every successful save, create, and delete, alongside any celebration.
-- Says plainly what happened, such as "Profile saved" or "Food saved". It may add a playful line; "Tail wags all around!" is saved for this, with Loved It as the likely fit.
+- Says plainly what happened in one short line, without food names, which can be very long. "Tail wags all around!" is saved for a later use.
 - Must not cover controls on phones, take focus, or stack endlessly; people get enough time to read it and can dismiss it.
 - Errors stay next to what failed.
 - Deletes offer no undo; the confirmation before deleting is the safeguard.
 - Edit forms cannot be saved until something has changed. Where that cannot be relied on, raise it and decide case by case.
 
 **Done when:** every successful save, create, and delete is confirmed the same way, visually and to screen readers.
+
+**Built:** `Toast`, built on Bootstrap's toast; edit forms enable saving once something has changed, including a half-typed date (`hasIncompleteInput`). Sign-in and sign-up stay enabled, and new foods keep waiting for a chosen food.
 
 ## Minimum for a Working App
 

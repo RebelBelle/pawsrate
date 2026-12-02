@@ -10,6 +10,7 @@ import {
   validateWeight,
   type PetProfile,
 } from '../utils/petProfile';
+import { hasIncompleteInput } from '../utils/form';
 import { isComposingText } from '../utils/keyboard';
 import { Button } from './Button';
 import { PetAgeFields } from './PetAgeFields';
@@ -46,7 +47,9 @@ export const PetProfileForm: React.FC<PetProfileFormProps> = ({
   onCancel,
   onSave,
 }) => {
-  const [draft, setDraft] = useState(() => createDraft(profile));
+  const [initialDraft] = useState(() => createDraft(profile));
+  const [draft, setDraft] = useState(initialDraft);
+  const [hasPartialDate, setHasPartialDate] = useState(false);
   const [view, setView] = useState<FormView>('basics');
   const [errors, setErrors] = useState(NO_ERRORS);
   const formRef = useRef<HTMLFormElement>(null);
@@ -103,9 +106,7 @@ export const PetProfileForm: React.FC<PetProfileFormProps> = ({
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    const hasIncompleteDate = [
-      ...event.currentTarget.querySelectorAll('input'),
-    ].some((input) => input.validity.badInput);
+    const hasIncompleteDate = hasIncompleteInput(event.currentTarget);
     const nextErrors = {
       name: draft.name.trim() ? '' : 'Enter a pet name',
       age: hasIncompleteDate ? 'Enter a complete date' : validateAge(draft.age),
@@ -131,6 +132,9 @@ export const PetProfileForm: React.FC<PetProfileFormProps> = ({
       dietNotes: draft.dietNotes.trim(),
     });
   };
+
+  const hasChanges =
+    hasPartialDate || JSON.stringify(draft) !== JSON.stringify(initialDraft);
 
   const closeButton = (
     <Button
@@ -161,6 +165,9 @@ export const PetProfileForm: React.FC<PetProfileFormProps> = ({
         if (view === 'food') setView('basics');
         else onCancel();
       }}
+      onKeyUp={(event) =>
+        setHasPartialDate(hasIncompleteInput(event.currentTarget))
+      }
       onSubmit={handleSubmit}>
       <div className="pet-profile-form-views">
         <div
@@ -244,7 +251,9 @@ export const PetProfileForm: React.FC<PetProfileFormProps> = ({
         <Button className="btn-light" onClick={onCancel}>
           Cancel
         </Button>
-        <Button type="submit">Save Profile</Button>
+        <Button type="submit" disabled={!hasChanges}>
+          Save Profile
+        </Button>
       </div>
     </form>
   );
