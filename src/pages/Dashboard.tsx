@@ -1,5 +1,12 @@
 import React, { useState } from 'react';
-import { MoreHorizontal, Pencil, X } from 'lucide-react';
+import {
+  Bone,
+  LayoutGrid,
+  List,
+  MoreHorizontal,
+  Pencil,
+  X,
+} from 'lucide-react';
 import {
   DrawerRateFood,
   type FormData as FoodFormData,
@@ -18,6 +25,17 @@ const RATING_LABELS: Record<string, string> = {
 };
 
 type FoodLogFilter = 'all' | 'loved' | 'neutral' | 'not_fan' | 'still_testing';
+
+type FoodLogView = 'cards' | 'list';
+
+const FOOD_LOG_VIEWS: {
+  value: FoodLogView;
+  label: string;
+  Icon: typeof LayoutGrid;
+}[] = [
+  { value: 'cards', label: 'Cards', Icon: LayoutGrid },
+  { value: 'list', label: 'List', Icon: List },
+];
 
 const FOOD_LOG_FILTERS: { value: FoodLogFilter; label: string }[] = [
   { value: 'all', label: 'All' },
@@ -105,6 +123,7 @@ export const DashboardPage: React.FC = () => {
   const [activeFoodFilters, setActiveFoodFilters] = useState<FoodLogFilter[]>([
     'all',
   ]);
+  const [foodLogView, setFoodLogView] = useState<FoodLogView>('cards');
   const [foodSearchQuery, setFoodSearchQuery] = useState('');
 
   const petName = petProfile.name;
@@ -114,10 +133,13 @@ export const DashboardPage: React.FC = () => {
   const lovedCount = ratedFoods.filter(
     (food) => food.rating === 'loved',
   ).length;
-  const loveRate =
+  const notFanCount = ratedFoods.filter(
+    (food) => food.rating === 'not_fan',
+  ).length;
+  const formatRatedShare = (count: number) =>
     ratedFoods.length > 0
-      ? Math.round((lovedCount / ratedFoods.length) * 100)
-      : null;
+      ? `${Math.round((count / ratedFoods.length) * 100)}% of rated foods`
+      : 'No ratings yet';
   const chronologicalFoods = loggedFoods
     .map((food, index) => ({ food, index }))
     .sort((a, b) => {
@@ -140,21 +162,15 @@ export const DashboardPage: React.FC = () => {
 
     return matchesFilter && matchesSearch;
   });
-  const latestFood =
-    chronologicalFoods.length > 0 ? chronologicalFoods[0].food : undefined;
-  const latestRating = latestFood
-    ? latestFood.rating
-      ? (RATING_LABELS[latestFood.rating] ?? 'Not rated')
-      : 'Still testing'
-    : 'None yet';
+  const isListView = foodLogView === 'list';
   const petMonogram = petName.trim().slice(0, 2).toUpperCase();
   const petProfileDetails = [
-    { label: 'Age', value: petProfile.age || 'Not provided' },
-    { label: 'Weight', value: petProfile.weight || 'Not provided' },
-    { label: 'Diet Notes', value: petProfile.dietNotes || 'Not provided' },
+    { label: 'Age', value: petProfile.age },
+    { label: 'Weight', value: petProfile.weight },
+    { label: 'Diet Notes', value: petProfile.dietNotes },
     {
       label: 'Known Sensitivities',
-      value: petProfile.knownSensitivities || 'Not provided',
+      value: petProfile.knownSensitivities,
     },
   ];
 
@@ -236,152 +252,177 @@ export const DashboardPage: React.FC = () => {
 
   return (
     <div className="dashboard">
-      <header className="dashboard-header">
-        <h1>{petName}'s Dash</h1>
-      </header>
-
-      <section className="mb-4 px-2" aria-labelledby="pet-profile-title">
-        <div className="border rounded-3 p-3">
-          <div className="d-flex flex-wrap align-items-center gap-3">
-            <div
-              className="rounded-circle bg-secondary-subtle text-secondary-emphasis d-flex align-items-center justify-content-center flex-shrink-0 p-3 fs-4 fw-semibold"
-              aria-hidden="true">
-              {petMonogram}
-            </div>
-            <div className="flex-grow-1">
-              <h2 id="pet-profile-title" className="h4 mb-1">
-                {petName}
-              </h2>
-              <span className="badge rounded-pill bg-secondary-subtle text-secondary-emphasis">
-                Dog
-              </span>
-            </div>
-            <Button
-              type="button"
-              size="sm"
-              className="btn-light btn-icon rounded-circle"
-              aria-label="Edit Pet Profile"
-              data-bs-toggle="modal"
-              data-bs-target="#pet-profile-modal">
-              <Pencil size={16} aria-hidden="true" />
+      <div className="row g-3 g-lg-4 mb-4 mb-lg-5">
+        <div className="col-12 col-lg-7">
+          <header className="dashboard-hero">
+            <Bone className="dashboard-hero-icon" aria-hidden="true" />
+            <h1 className="dashboard-hero-title">
+              What's on {petName}'s menu?
+            </h1>
+            <p className="dashboard-hero-text">
+              Log each new food and how {petName} took to it.
+            </p>
+            <Button className="btn-light" onClick={handleOpenNewFood}>
+              Rate a New Food
             </Button>
-          </div>
-          <dl className="row row-cols-2 row-cols-lg-4 g-3 mt-3 mb-0">
-            {petProfileDetails.map(({ label, value }) => (
-              <div key={label} className="col">
-                <dt className="small text-body-secondary mb-1">{label}</dt>
-                <dd className="mb-0 text-body-secondary">{value}</dd>
-              </div>
-            ))}
-          </dl>
+          </header>
         </div>
-      </section>
 
-      <section className="mb-4 px-2" aria-labelledby="dashboard-summary-title">
-        <h2 id="dashboard-summary-title" className="h5 mb-3">
-          {petName}'s Summary
-        </h2>
-        <dl className="row g-3 mb-0">
-          <div className="col-12 col-sm-4">
-            <dt className="small text-body-secondary mb-1">Foods Logged</dt>
-            <dd className="fs-4 fw-semibold mb-0 text-nowrap">
-              {loggedFoods.length}
-            </dd>
-          </div>
-          <div className="col-12 col-sm-4">
-            <dt className="small text-body-secondary mb-1">Loved</dt>
-            <dd className="fs-4 fw-semibold mb-0 text-nowrap">{lovedCount}</dd>
-            <dd className="small text-body-secondary mb-0">
-              {loveRate === null
-                ? 'No ratings yet'
-                : `${loveRate}% of rated foods`}
-            </dd>
-          </div>
-          <div className="col-12 col-sm-4">
-            <dt className="small text-body-secondary mb-1">Latest Rating</dt>
-            <dd className="fs-4 fw-semibold mb-0 text-nowrap">
-              {latestRating}
-            </dd>
-            <dd className="small text-body-secondary mb-0 text-break">
-              {latestFood
-                ? latestFood.foodName || 'Unnamed food'
-                : 'No foods logged yet'}
-            </dd>
-          </div>
-        </dl>
-      </section>
-
-      <section className="mb-4 px-2" aria-labelledby="food-log-title">
-        <h2 id="food-log-title" className="h5 mb-3">
-          {petName}'s Food Log
-        </h2>
-        {loggedFoods.length > 0 && (
-          <div className="d-flex flex-column flex-md-row align-items-md-end gap-3 mb-3">
-            <div className="flex-grow-1">
-              <FormField
-                id="food-log-search"
-                label="Search Food Log"
-                hideLabel
-                type="search"
-                placeholder="Food name, brand, or notes"
-                value={foodSearchQuery}
-                onChange={(event) => setFoodSearchQuery(event.target.value)}
-              />
+        <div className="col-12 col-lg-5 order-lg-first">
+          <section className="card h-100" aria-labelledby="pet-profile-title">
+            <div className="card-body">
+              <div className="pet-profile-header">
+                <div className="pet-monogram" aria-hidden="true">
+                  {petMonogram}
+                </div>
+                <div className="flex-grow-1">
+                  <h2 id="pet-profile-title" className="dashboard-title mb-1">
+                    {petName}
+                  </h2>
+                  <span className="badge rounded-pill bg-secondary-subtle text-secondary-emphasis">
+                    Dog
+                  </span>
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  className="btn-light btn-icon rounded-circle"
+                  aria-label="Edit Pet Profile"
+                  data-bs-toggle="modal"
+                  data-bs-target="#pet-profile-modal">
+                  <Pencil size={16} aria-hidden="true" />
+                </Button>
+              </div>
+              <dl className="pet-profile-details">
+                {petProfileDetails.map(({ label, value }) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>
+                      {value.trim() || (
+                        <>
+                          <span aria-hidden="true">–</span>
+                          <span className="visually-hidden">Not provided</span>
+                        </>
+                      )}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <h3 className="visually-hidden">At a Glance</h3>
+              <dl className="dashboard-stats">
+                <div>
+                  <dt>Foods Logged</dt>
+                  <dd className="dashboard-stat-value">{loggedFoods.length}</dd>
+                </div>
+                <div>
+                  <dt>Loved</dt>
+                  <dd className="dashboard-stat-value">{lovedCount}</dd>
+                  <dd title={formatRatedShare(lovedCount)}>
+                    {formatRatedShare(lovedCount)}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Not a Fan</dt>
+                  <dd className="dashboard-stat-value">{notFanCount}</dd>
+                  <dd title={formatRatedShare(notFanCount)}>
+                    {formatRatedShare(notFanCount)}
+                  </dd>
+                </div>
+              </dl>
             </div>
-            <div className="d-flex flex-wrap align-items-center gap-2">
+          </section>
+        </div>
+      </div>
+
+      <section aria-labelledby="food-log-title">
+        <div className="food-log-toolbar">
+          <div className="food-log-heading">
+            <h2 id="food-log-title" className="dashboard-title">
+              Everything {petName} Has Tried
+            </h2>
+            {loggedFoods.length > 0 && (
               <div
-                className="d-flex flex-wrap gap-2"
+                className="segmented-control"
                 role="group"
-                aria-label="Filter food log by rating">
-                {FOOD_LOG_FILTERS.map((filter) => (
-                  <Button
-                    key={filter.value}
-                    size="sm"
-                    className={
-                      activeFoodFilters.includes(filter.value)
-                        ? 'btn-primary'
-                        : 'btn-light'
-                    }
-                    aria-pressed={activeFoodFilters.includes(filter.value)}
-                    onClick={() => handleFoodFilterToggle(filter.value)}>
-                    {filter.label}
-                  </Button>
+                aria-label="Food Log View">
+                {FOOD_LOG_VIEWS.map(({ value, label, Icon }) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={foodLogView === value}
+                    onClick={() => setFoodLogView(value)}>
+                    <Icon size={16} aria-hidden="true" />
+                    {label}
+                  </button>
                 ))}
               </div>
-              <Button
-                size="sm"
-                className="btn-light ms-auto"
-                aria-label="Clear Search and Filters"
-                disabled={!hasActiveFoodLogFilters}
-                onClick={handleClearFoodLogFilters}>
-                <X size={16} aria-hidden="true" />
-              </Button>
-            </div>
+            )}
           </div>
-        )}
+          {loggedFoods.length > 0 && (
+            <div className="food-log-controls">
+              <div className="food-log-search">
+                <FormField
+                  id="food-log-search"
+                  label="Search Food Log"
+                  hideLabel
+                  type="search"
+                  placeholder="Food name, brand, or notes"
+                  value={foodSearchQuery}
+                  onChange={(event) => setFoodSearchQuery(event.target.value)}
+                />
+              </div>
+              <div className="food-log-filters">
+                <div
+                  className="d-flex flex-wrap gap-2"
+                  role="group"
+                  aria-label="Filter food log by rating">
+                  {FOOD_LOG_FILTERS.map((filter) => (
+                    <Button
+                      key={filter.value}
+                      size="sm"
+                      className={
+                        activeFoodFilters.includes(filter.value)
+                          ? 'btn-primary'
+                          : 'btn-light'
+                      }
+                      aria-pressed={activeFoodFilters.includes(filter.value)}
+                      onClick={() => handleFoodFilterToggle(filter.value)}>
+                      {filter.label}
+                    </Button>
+                  ))}
+                </div>
+                <Button
+                  size="sm"
+                  className="btn-light ms-auto"
+                  aria-label="Clear Search and Filters"
+                  disabled={!hasActiveFoodLogFilters}
+                  onClick={handleClearFoodLogFilters}>
+                  <X size={16} aria-hidden="true" />
+                </Button>
+              </div>
+            </div>
+          )}
+        </div>
         {import.meta.env.DEV && isSampleDataLoaded && (
           <p className="small text-body-secondary" role="status">
             Development sample entries are temporary and clear when you refresh.
           </p>
         )}
         {loggedFoods.length === 0 ? (
-          <div className="py-3">
-            <h3 className="h6 mb-2">No foods logged yet</h3>
+          <div className="food-log-empty">
+            <h3 className="h6 mb-2">Nothing on the list yet</h3>
             <p className="mb-3 text-body-secondary">
-              Log a food to start tracking what {petName} tries. You can add a
-              rating after seeing how it goes.
+              When {petName} tries something new, use Rate a New Food to log it.
+              You can add a rating after seeing how it goes.
             </p>
-            <div className="d-flex flex-wrap gap-2">
-              <Button onClick={handleOpenNewFood}>Rate a New Food</Button>
-              {import.meta.env.DEV && (
-                <Button className="btn-light" onClick={handleLoadSampleData}>
-                  Load Sample Data
-                </Button>
-              )}
-            </div>
+            {import.meta.env.DEV && (
+              <Button className="btn-light" onClick={handleLoadSampleData}>
+                Load Sample Data
+              </Button>
+            )}
           </div>
         ) : filteredFoods.length === 0 ? (
-          <div className="py-3">
+          <div className="food-log-empty">
             <p className="mb-3 text-body-secondary" role="status">
               No foods match your filters.
             </p>
@@ -390,7 +431,9 @@ export const DashboardPage: React.FC = () => {
             </Button>
           </div>
         ) : (
-          <ul className="list-group" aria-label="Food log entries">
+          <ul
+            className={isListView ? 'food-log-timeline' : 'food-log-grid'}
+            aria-label="Food log entries">
             {filteredFoods.map(({ food, index }) => {
               const ratingLabel = food.rating
                 ? (RATING_LABELS[food.rating] ?? 'Not rated')
@@ -399,70 +442,81 @@ export const DashboardPage: React.FC = () => {
                 ? (RATING_BADGE_CLASSES[food.rating] ??
                   'bg-secondary-subtle text-secondary-emphasis')
                 : 'bg-secondary-subtle text-secondary-emphasis';
+              const ratingBadge = (
+                <span className={`badge ${ratingBadgeClass}`}>
+                  {ratingLabel}
+                </span>
+              );
+              const entryDate = (
+                <time
+                  className="food-entry-date"
+                  dateTime={food.dateTried || undefined}>
+                  {food.dateTried
+                    ? formatFoodDate(food.dateTried)
+                    : 'Date not set'}
+                </time>
+              );
+              const entryTitle = (
+                <h3 className="food-entry-title">
+                  {food.foodName || 'Unnamed food'}
+                </h3>
+              );
 
               return (
-                <li key={index} className="list-group-item">
-                  <article>
-                    <div className="d-flex align-items-start gap-2 mb-2">
-                      <div className="d-flex flex-wrap align-items-center gap-2 flex-grow-1">
-                        <h3 className="h6 mb-0 text-break">
-                          {food.foodName || 'Unnamed food'}
-                        </h3>
-                        <span className={`badge ${ratingBadgeClass}`}>
-                          {ratingLabel}
-                        </span>
+                <li key={index} data-rating={food.rating ?? 'still_testing'}>
+                  {isListView && entryDate}
+                  <article className="card">
+                    <div className="card-body food-entry">
+                      <div className="food-entry-header">
+                        {isListView && entryTitle}
+                        {ratingBadge}
+                        {!isListView && entryDate}
+                        <div className="dropdown ms-auto">
+                          <Button
+                            type="button"
+                            className="btn-light btn-icon rounded-circle"
+                            aria-label={`Actions for ${food.foodName || 'food'}`}
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false">
+                            <MoreHorizontal size={18} aria-hidden="true" />
+                          </Button>
+                          <ul className="dropdown-menu dropdown-menu-end">
+                            <li>
+                              <button
+                                type="button"
+                                className="dropdown-item"
+                                onClick={() => handleEditFood(index)}>
+                                Edit
+                              </button>
+                            </li>
+                            <li>
+                              <button
+                                type="button"
+                                className="dropdown-item text-danger"
+                                data-bs-toggle="modal"
+                                data-bs-target="#delete-food-modal"
+                                onClick={() =>
+                                  setPendingFoodDeletion({
+                                    index,
+                                    foodName: food.foodName,
+                                  })
+                                }>
+                                Delete
+                              </button>
+                            </li>
+                          </ul>
+                        </div>
                       </div>
-                      <div className="dropdown flex-shrink-0">
-                        <Button
-                          type="button"
-                          className="btn-light btn-icon rounded-circle"
-                          aria-label={`Actions for ${food.foodName || 'food'}`}
-                          data-bs-toggle="dropdown"
-                          aria-expanded="false">
-                          <MoreHorizontal size={18} aria-hidden="true" />
-                        </Button>
-                        <ul className="dropdown-menu dropdown-menu-end">
-                          <li>
-                            <button
-                              type="button"
-                              className="dropdown-item"
-                              onClick={() => handleEditFood(index)}>
-                              Edit
-                            </button>
-                          </li>
-                          <li>
-                            <button
-                              type="button"
-                              className="dropdown-item text-danger"
-                              data-bs-toggle="modal"
-                              data-bs-target="#delete-food-modal"
-                              onClick={() =>
-                                setPendingFoodDeletion({
-                                  index,
-                                  foodName: food.foodName,
-                                })
-                              }>
-                              Delete
-                            </button>
-                          </li>
-                        </ul>
-                      </div>
-                    </div>
-                    <div className="d-flex flex-wrap gap-2 small text-body-secondary mb-2">
-                      <span>
+                      {!isListView && entryTitle}
+                      <p className="food-entry-meta">
                         {food.foodType
                           ? (FOOD_TYPE_LABELS[food.foodType] ?? food.foodType)
                           : 'Type not set'}
-                      </span>
-                      <time dateTime={food.dateTried || undefined}>
-                        {food.dateTried
-                          ? formatFoodDate(food.dateTried)
-                          : 'Date not set'}
-                      </time>
+                      </p>
+                      {food.notes.trim() ? (
+                        <p className="mb-0 text-break">{food.notes}</p>
+                      ) : null}
                     </div>
-                    {food.notes.trim() ? (
-                      <p className="mb-0 text-break">{food.notes}</p>
-                    ) : null}
                   </article>
                 </li>
               );
@@ -470,9 +524,6 @@ export const DashboardPage: React.FC = () => {
           </ul>
         )}
       </section>
-      {loggedFoods.length > 0 && (
-        <Button onClick={handleOpenNewFood}>Rate a New Food</Button>
-      )}
       <DrawerRateFood
         key={drawerSession}
         isOpen={isDrawerOpen}

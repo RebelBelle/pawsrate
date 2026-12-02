@@ -1,0 +1,49 @@
+@use 'variables' as v;
+
+.segmented-control {
+  background: v.$white;
+  border: 1px solid v.$plum;
+  border-radius: v.$border-radius;
+  display: inline-flex;
+
+  > button {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    color: v.$plum;
+    display: inline-flex;
+    font-size: v.$font-size-base * 0.875;
+    font-weight: var(--font-weight-semibold);
+    gap: var(--space-sm);
+    padding: v.$input-btn-padding-y-sm v.$input-btn-padding-x-sm;
+    transition: background-color var(--transition-fast);
+
+    + button {
+      border-left: 1px solid v.$plum;
+    }
+
+    &:first-child {
+      border-radius: calc(#{v.$border-radius} - 1px) 0 0
+        calc(#{v.$border-radius} - 1px);
+    }
+
+    &:last-child {
+      border-radius: 0 calc(#{v.$border-radius} - 1px)
+        calc(#{v.$border-radius} - 1px) 0;
+    }
+
+    &:hover {
+      background: var(--bs-secondary-bg);
+    }
+
+    &:focus-visible {
+      outline: 2px solid v.$primary;
+      outline-offset: 3px;
+    }
+
+    &[aria-pressed='true'] {
+      background: v.$plum;
+      color: v.$white;
+    }
+  }
+}
