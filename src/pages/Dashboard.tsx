@@ -1,25 +1,17 @@
 import React, { useState } from 'react';
-import {
-  Bone,
-  FilterX,
-  LayoutGrid,
-  List,
-  MoreHorizontal,
-  Pencil,
-} from 'lucide-react';
+import { Bone, FilterX, LayoutGrid, List, MoreHorizontal } from 'lucide-react';
 import {
   DrawerRateFood,
   type FormData as FoodFormData,
 } from '../components/DrawerRateFood';
 import { Button } from '../components/Button';
 import { FormField } from '../components/FormField';
-import { PetPhotoButton } from '../components/PetPhotoButton';
 import { Tooltip } from '../components/Tooltip';
 import { loadPetProfile, savePetProfile } from '../utils/petProfileStorage';
-import {
-  PetProfileModal,
-  type PetProfile,
-} from '../components/PetProfileModal';
+import { PetProfileEditor } from '../components/PetProfileEditor';
+import { SegmentedControl } from '../components/SegmentedControl';
+import { toDateString } from '../utils/date';
+import type { PetProfile } from '../utils/petProfile';
 
 const RATING_LABELS: Record<string, string> = {
   loved: 'Loved It',
@@ -31,13 +23,25 @@ type FoodLogFilter = 'all' | 'loved' | 'neutral' | 'not_fan' | 'still_testing';
 
 type FoodLogView = 'cards' | 'list';
 
-const FOOD_LOG_VIEWS: {
-  value: FoodLogView;
-  label: string;
-  Icon: typeof LayoutGrid;
-}[] = [
-  { value: 'cards', label: 'Cards', Icon: LayoutGrid },
-  { value: 'list', label: 'List', Icon: List },
+const FOOD_LOG_VIEWS: { value: FoodLogView; label: React.ReactNode }[] = [
+  {
+    value: 'cards',
+    label: (
+      <>
+        <LayoutGrid size={16} aria-hidden="true" />
+        Cards
+      </>
+    ),
+  },
+  {
+    value: 'list',
+    label: (
+      <>
+        <List size={16} aria-hidden="true" />
+        List
+      </>
+    ),
+  },
 ];
 
 const FOOD_LOG_FILTERS: { value: FoodLogFilter; label: string }[] = [
@@ -72,11 +76,7 @@ const dateDaysAgo = (daysAgo: number) => {
   const date = new Date();
   date.setDate(date.getDate() - daysAgo);
 
-  return [
-    date.getFullYear(),
-    String(date.getMonth() + 1).padStart(2, '0'),
-    String(date.getDate()).padStart(2, '0'),
-  ].join('-');
+  return toDateString(date);
 };
 
 const createSampleFoodEntries = (): FoodFormData[] => [
@@ -164,16 +164,6 @@ export const DashboardPage: React.FC = () => {
     return matchesFilter && matchesSearch;
   });
   const isListView = foodLogView === 'list';
-  const petProfileDetails = [
-    { label: 'Age', value: petProfile.age },
-    { label: 'Weight', value: petProfile.weight },
-    { label: 'Diet Notes', value: petProfile.dietNotes },
-    {
-      label: 'Known Sensitivities',
-      value: petProfile.knownSensitivities,
-    },
-  ];
-
   const handleSavePetProfile = (updatedPetProfile: PetProfile) => {
     setPetProfile(updatedPetProfile);
     setPetProfileError(
@@ -275,76 +265,37 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         <div className="col-12 col-lg-5 order-lg-first">
-          <section className="card h-100" aria-labelledby="pet-profile-title">
+          <section className="card h-100" aria-label="Pet Profile">
             <div className="card-body">
-              <div className="pet-profile-header">
-                <PetPhotoButton
-                  name={petName}
-                  photo={petProfile.photo}
-                  onError={setPetProfileError}
-                  onPhotoChange={(photo) =>
-                    handleSavePetProfile({ ...petProfile, photo })
-                  }
-                />
-                <div className="flex-grow-1">
-                  <h2 id="pet-profile-title" className="dashboard-title mb-1">
-                    {petName}
-                  </h2>
-                  <span className="badge rounded-pill bg-secondary-subtle text-secondary-emphasis">
-                    Dog
-                  </span>
-                </div>
-                <Button
-                  type="button"
-                  size="sm"
-                  className="btn-light btn-icon rounded-circle"
-                  aria-label="Edit Pet Profile"
-                  data-bs-toggle="modal"
-                  data-bs-target="#pet-profile-modal">
-                  <Pencil size={16} aria-hidden="true" />
-                </Button>
-              </div>
-              {petProfileError && (
-                <p className="small text-danger mt-3 mb-0" role="alert">
-                  {petProfileError}
-                </p>
-              )}
-              <dl className="pet-profile-details">
-                {petProfileDetails.map(({ label, value }) => (
-                  <div key={label}>
-                    <dt>{label}</dt>
-                    <dd>
-                      {value.trim() || (
-                        <>
-                          <span aria-hidden="true">–</span>
-                          <span className="visually-hidden">Not provided</span>
-                        </>
-                      )}
+              <PetProfileEditor
+                error={petProfileError}
+                profile={petProfile}
+                onError={setPetProfileError}
+                onSave={handleSavePetProfile}>
+                <h3 className="visually-hidden">At a Glance</h3>
+                <dl className="dashboard-stats">
+                  <div>
+                    <dt>Foods Logged</dt>
+                    <dd className="dashboard-stat-value">
+                      {loggedFoods.length}
                     </dd>
                   </div>
-                ))}
-              </dl>
-              <h3 className="visually-hidden">At a Glance</h3>
-              <dl className="dashboard-stats">
-                <div>
-                  <dt>Foods Logged</dt>
-                  <dd className="dashboard-stat-value">{loggedFoods.length}</dd>
-                </div>
-                <div>
-                  <dt>Loved</dt>
-                  <dd className="dashboard-stat-value">{lovedCount}</dd>
-                  <dd title={formatRatedShare(lovedCount)}>
-                    {formatRatedShare(lovedCount)}
-                  </dd>
-                </div>
-                <div>
-                  <dt>Not a Fan</dt>
-                  <dd className="dashboard-stat-value">{notFanCount}</dd>
-                  <dd title={formatRatedShare(notFanCount)}>
-                    {formatRatedShare(notFanCount)}
-                  </dd>
-                </div>
-              </dl>
+                  <div>
+                    <dt>Loved</dt>
+                    <dd className="dashboard-stat-value">{lovedCount}</dd>
+                    <dd title={formatRatedShare(lovedCount)}>
+                      {formatRatedShare(lovedCount)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Not a Fan</dt>
+                    <dd className="dashboard-stat-value">{notFanCount}</dd>
+                    <dd title={formatRatedShare(notFanCount)}>
+                      {formatRatedShare(notFanCount)}
+                    </dd>
+                  </div>
+                </dl>
+              </PetProfileEditor>
             </div>
           </section>
         </div>
@@ -354,24 +305,15 @@ export const DashboardPage: React.FC = () => {
         <div className="food-log-toolbar">
           <div className="food-log-heading">
             <h2 id="food-log-title" className="dashboard-title">
-              Everything {petName} Has Tried
+              {petName}'s Taste Tests
             </h2>
             {loggedFoods.length > 0 && (
-              <div
-                className="segmented-control"
-                role="group"
-                aria-label="Food Log View">
-                {FOOD_LOG_VIEWS.map(({ value, label, Icon }) => (
-                  <button
-                    key={value}
-                    type="button"
-                    aria-pressed={foodLogView === value}
-                    onClick={() => setFoodLogView(value)}>
-                    <Icon size={16} aria-hidden="true" />
-                    {label}
-                  </button>
-                ))}
-              </div>
+              <SegmentedControl
+                label="Food Log View"
+                options={FOOD_LOG_VIEWS}
+                value={foodLogView}
+                onChange={setFoodLogView}
+              />
             )}
           </div>
           {loggedFoods.length > 0 && (
@@ -595,7 +537,6 @@ export const DashboardPage: React.FC = () => {
           </div>
         </div>
       </div>
-      <PetProfileModal profile={petProfile} onSave={handleSavePetProfile} />
     </div>
   );
 };

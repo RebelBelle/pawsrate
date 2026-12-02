@@ -42,6 +42,13 @@ interface SelectFormFieldProps
 type FormFieldProps =
   InputFormFieldProps | TextareaFormFieldProps | SelectFormFieldProps;
 
+const RequiredMark: React.FC<{ required?: boolean }> = ({ required }) =>
+  required ? (
+    <span className="text-danger" aria-hidden="true">
+      {' *'}
+    </span>
+  ) : null;
+
 export const FormField: React.FC<FormFieldProps> = (props) => {
   if (props.as === 'select') {
     const {
@@ -60,6 +67,7 @@ export const FormField: React.FC<FormFieldProps> = (props) => {
           htmlFor={selectProps.id}
           className={hideLabel ? 'form-label visually-hidden' : 'form-label'}>
           {label}
+          <RequiredMark required={selectProps.required} />
         </label>
         <select
           className={['form-select', className].filter(Boolean).join(' ')}
@@ -91,6 +99,7 @@ export const FormField: React.FC<FormFieldProps> = (props) => {
           htmlFor={textareaProps.id}
           className={hideLabel ? 'form-label visually-hidden' : 'form-label'}>
           {label}
+          <RequiredMark required={textareaProps.required} />
         </label>
         <textarea
           className={['form-control', className].filter(Boolean).join(' ')}
@@ -134,6 +143,7 @@ export const FormField: React.FC<FormFieldProps> = (props) => {
         htmlFor={inputProps.id}
         className={hideLabel ? 'form-label visually-hidden' : 'form-label'}>
         {label}
+        <RequiredMark required={inputProps.required} />
       </label>
       {Icon || showPasswordToggleButton ? (
         <div className="input-group">

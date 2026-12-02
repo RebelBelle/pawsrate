@@ -48,6 +48,30 @@ Build a Node validation script (npm run validate:foods) that checks src/data/pet
 
 "Add a 'Can't find it? Add custom food' option at the bottom of the autocomplete dropdown that lets the user enter a custom food name/brand, saving it to localStorage with verified: false so logging is never blocked. Also build a CLI batch importer (scripts/import-foods.js) that accepts a raw JSON/CSV file, maps brand aliases to canonical names, strips weight/packaging strings via regex, flags >85% fuzzy duplicates for manual review, generates deterministic slug IDs, and validates the merged output with npm run validate:foods."
 
+## Pet Profile (current focus)
+
+**Problem:** weight and age are free text, so they accept anything and age goes out of date. Species is always Dog, and sensitivities are one block of text that foods cannot be matched against.
+
+**System limits:** the profile is saved only in the browser through `loadPetProfile` and `savePetProfile`; profiles already saved there use the old text fields.
+
+**Rules:**
+
+- Weight is a number in lb or kg; switching converts the value, and the choice is saved.
+- Age comes from a birthdate or an approximate age, or is unknown. Age is calculated, and an approximate age keeps counting from the date it was entered.
+- Species is Dog or Cat.
+- Known sensitivities are separate items: common suggestions or custom entries. Diet notes stay as notes.
+- Future birthdates and impossible weights are rejected with clear errors.
+- Text already saved in the old fields is never silently dropped.
+- Editing an existing profile is separate from creating one; first-time setup gets its own flow, planned below.
+- An unknown exact birthdate is a quick exception, not a set of modes to choose between.
+- Required fields are marked with an asterisk, not a word. Optional fields are unmarked unless a mark makes the form faster to fill out.
+
+**Done when:** a user can enter, change, and clear every field by keyboard or touch; the values survive a reload; and an existing profile carries over.
+
+**Built:** structured profile fields, rules, and migration (`petProfile.ts`), edited as one form in two parts, basics and food needs, saved together (`PetProfileSummary`, `PetProfileForm`). The field components can be reused in first-time setup.
+
+**Open questions:** should v1 support multiple pets?
+
 ## Minimum for a Working App
 
 - **Pet profile:** Create a pet profile and associate each food record with one; decide whether v1 supports multiple pets.
@@ -70,7 +94,9 @@ Build a Node validation script (npm run validate:foods) that checks src/data/pet
 
 ### Other
 
-- Let users enter an estimated age, a birthdate, or leave age unknown; calculate age from birthdate for future insights and recommendations.
+- **First-time pet setup:** a new user creates a pet profile through its own onboarding flow, separate from editing. Done when a new user can reach a usable profile with only the required fields, and skip the rest. Open question: does this wait for account creation?
+- **Breed, sex, and spayed/neutered:** record these on the pet profile if the app will use them, for example to surface breed-specific foods. Open questions: how to handle mixed or unknown breeds, and what each field would change in the app.
+- **Delight on save:** once the pet profile is complete, make saving user-entered content (profile, photo, ratings) feel rewarding without slowing people down or ignoring reduced-motion settings.
 - Review the planned system dark theme after the light foundation is clean.
 - Add automated tests when records or persistence introduce behavior that needs regression coverage.
 - Relevant Reminders / Watchlist (Optional)

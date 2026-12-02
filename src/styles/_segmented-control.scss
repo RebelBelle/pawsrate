@@ -16,7 +16,9 @@
     font-weight: var(--font-weight-semibold);
     gap: var(--space-sm);
     padding: v.$input-btn-padding-y-sm v.$input-btn-padding-x-sm;
-    transition: background-color var(--transition-fast);
+    transition:
+      background-color var(--transition-fast),
+      color var(--transition-fast);
 
     + button {
       border-left: 1px solid v.$plum;

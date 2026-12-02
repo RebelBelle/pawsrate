@@ -78,6 +78,7 @@
   align-items: center;
   display: flex;
   gap: var(--space-lg);
+  position: relative;
 }
 
 .pet-avatar {
@@ -130,9 +131,11 @@
   width: 2rem;
 }
 
-.pet-profile-details,
-.dashboard-stats {
-  margin: 0;
+.pet-profile-summary {
+  display: grid;
+  gap: var(--space-lg) var(--space-xl);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: var(--space-xl) 0 0;
 
   dt {
     color: var(--dashboard-muted);
@@ -142,17 +145,93 @@
   }
 
   dd {
-    color: var(--dashboard-muted);
     margin: 0;
     overflow-wrap: anywhere;
+    white-space: pre-line;
   }
 }
 
-.pet-profile-details {
+.pet-profile-overlay {
+  box-shadow: var(--bs-box-shadow-lg);
+  left: 0;
+  min-height: 100%;
+  position: absolute;
+  right: 0;
+  top: 0;
+  z-index: 1000;
+
+  // Keeps space below the form when it reaches past the page content.
+  &::after {
+    content: '';
+    height: var(--space-2xl);
+    pointer-events: none;
+    position: absolute;
+    top: 100%;
+    width: 1px;
+  }
+}
+
+.pet-profile-form,
+.pet-profile-form-view,
+.pet-profile-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+
+  .checkbox {
+    justify-content: flex-start;
+  }
+}
+
+.pet-profile-form,
+.pet-profile-form-view {
+  gap: var(--space-xl);
+}
+
+// Views share one space, so switching never changes the form's height.
+.pet-profile-form-views {
   display: grid;
-  gap: var(--space-lg) var(--space-xl);
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin-top: var(--space-xl);
+
+  > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+}
+
+.pet-profile-form-link {
+  align-items: center;
+  background: var(--bs-tertiary-bg);
+  border: 0;
+  border-radius: var(--bs-border-radius-lg);
+  color: inherit;
+  display: flex;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  text-align: left;
+  transition: background-color var(--transition-fast);
+
+  &:hover {
+    background: var(--bs-secondary-bg);
+  }
+
+  &:focus-visible {
+    outline: 2px solid v.$plum;
+    outline-offset: 2px;
+  }
+
+  > * {
+    flex-shrink: 0;
+  }
+}
+
+.pet-profile-form-link-value {
+  color: var(--dashboard-muted);
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 // Summary
@@ -161,13 +240,24 @@
   display: grid;
   gap: var(--space-md);
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.2fr);
-  margin-top: var(--space-xl);
+  margin: var(--space-lg) 0 0;
 
   dt,
   dd {
+    color: var(--dashboard-muted);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  dt {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    margin-bottom: 2px;
+  }
+
+  dd {
+    margin: 0;
   }
 
   > div {

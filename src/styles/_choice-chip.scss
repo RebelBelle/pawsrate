@@ -1,0 +1,23 @@
+@use 'variables' as v;
+
+.choice-chip {
+  border: 1px solid v.$plum;
+  border-radius: var(--bs-border-radius-pill);
+  cursor: pointer;
+  padding: var(--space-sm) var(--space-lg);
+  position: relative;
+
+  &:has(:checked) {
+    background: v.$plum;
+    color: v.$white;
+  }
+
+  &:has(:checked)::before {
+    content: '✓ ' / '';
+  }
+
+  &:has(:focus-visible) {
+    outline: 2px solid v.$plum;
+    outline-offset: 2px;
+  }
+}
