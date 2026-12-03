@@ -1,4 +1,5 @@
 import {
+  addSensitivity,
   migrateLegacyFields,
   type ApproximateAge,
   type PetProfile,
@@ -77,7 +78,9 @@ const readProfile = (saved: SavedValues): PetProfile => {
         ? saved.weightUnit
         : (weight?.unit ?? DEFAULT_PROFILE.weightUnit),
     sensitivities: Array.isArray(saved.sensitivities)
-      ? saved.sensitivities.filter((item) => typeof item === 'string')
+      ? saved.sensitivities
+          .filter((item) => typeof item === 'string')
+          .reduce<string[]>(addSensitivity, [])
       : [],
     dietNotes: readText(saved.dietNotes),
   };

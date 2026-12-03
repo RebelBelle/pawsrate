@@ -30,19 +30,47 @@ PawsRate is a learning project for recording food preferences: what a pet tried,
 
 ## Curated Pet food Database
 
-### Slice 1 — Schema, Brand Dictionary & Strict Validator
+### Slice 1: Fields, Brand List, and Checker (done)
 
-"Create a strict TypeScript interface and Zod schema (src/types/petFood.ts) for our curated pet food catalog. Fields must include: id (deterministic slug formatted as ${brandSlug}-${normalizedName}-${foodTypeSlug}), brand, brandSlug, productName, species (dog | cat), foodType (Dry Kibble | Wet Food | Raw | Treat), primaryProteins (string array), lifeStage (puppy | adult | senior | all), tags (e.g., grain-free), searchAliases, and verified (boolean).
-Create src/data/brands.json mapping canonical brand names to their slugs and common spelling aliases (e.g., "Hill's Science Diet" matching "Hills", "Hill's", "Science Diet").
-Build a Node validation script (npm run validate:foods) that checks src/data/petFoods.json and fails with a non-zero exit code if it detects: schema/enum violations, unmapped brand names, non-deterministic or duplicate id slugs, unnormalized smart quotes/Unicode characters, leftover weight/packaging tokens (lb, oz, kg, canned, pouch, bag) inside productName, or >85% fuzzy string similarity within the same brandSlug and foodType."
+**Problem:** the app has no food data, and it is unclear which facts are worth recording.
 
-### Slice 2 — Normalized Seed Dataset (Top 50 Core SKUs)
+**System limits:** no free database covers North America well. Open Pet Food Facts is thin there and likely share-alike, so it is inspiration only. Data ships with the app, so it stays small.
 
-"Populate src/data/petFoods.json with 50 real dog food products across Dry Kibble, Wet Food, Raw, and Treat using only canonical brands from src/data/brands.json. Strip all bag weights, packaging types, and marketing fluff (Grain-Free, Formula, All Life Stages) from productName, moving dietary attributes into tags and lifeStage. Populate primaryProteins and searchAliases for each item, then run npm run validate:foods to verify zero errors."
+**Rules:**
+
+- Cap the pilot at 50 foods until the fields prove right.
+- Record facts by hand from brand sites, with a source link and the date checked. Retailers are for cross-checking only. No marketing text or images.
+- Record which common sensitivities a label clearly lists, and which a vague ingredient could hide. Never imply that a food is free of one, or safe.
+- Leave out full ingredients, countries, price, sizes, images, calories, and protein percentages until something uses them.
+- The brand is the name on the package (Go! Solutions, Summit). Its maker (Petcurean) is the brand's `parentCompany`, stored once per brand. A product line is used only when the package leads with the company's own name (Hill's, then Science Diet).
+- An id never changes once a food is added, even if the brand renames it, so saved ratings keep their food.
+- Add no packages. Reconsider Zod in Slice 4, when data comes from outside.
+
+**Done when:** `npm run validate:foods` fails on bad fields, unknown brands or lines, badly formed or duplicate ids, the same food twice, brand claims in tags, smart characters, sizes or marketing words in names, near-duplicate names, and going over the cap.
+
+**Built:** `petFood.ts`, `petFoodId.ts`, `brands.json`, `validateFoods.ts`; the checker is part of `npm run check`.
+
+### Slice 2: Pilot Foods (done)
+
+**Problem:** the fields are untested against real labels.
+
+**System limits:** only products whose brand site shows the full ingredient list can be recorded.
+
+**Rules:** 4 kibble, 3 wet, 2 raw, and 1 treat for dogs; 1 kibble and 1 wet for cats. Include a puppy food, a single-protein food, a poultry-free food, one that differs between the US and Canada, and a very long name.
+
+**Done when:** all 12 pass the checker, each has a source link, and any field that did not fit is fixed or dropped.
+
+**Label rules:** food type is the form (kibble, wet, raw, treat). Any food the brand says can be used as a topper also gets the `topper` tag, so one food can be found both ways, and broths fit without a category of their own. a named oil, fat, or flavor counts as listed (fish oil is Fish). Spelt is a kind of wheat, so it counts as Wheat. A vague one, such as "natural flavors" or "vegetable oil", makes the groups it could hide unclear, unless they are listed. Brand claims such as "chicken-free" are not recorded and change nothing.
+
+**Built:** 30 foods from 14 brands in `petFoods.json`: the first 12, then 18 more. The pilot added Pork and Turkey to the sensitivities, allowed an unstated life stage, and allowed similar names with different main proteins. One food sold in both countries lists its ingredients in a different order but names the same groups, so no country field was needed.
+
+**Waiting:** the two Performatrin Bites come from a search summary, not a page or label we read, so they are tagged `needs label check`.
+
+**Open questions:** Duck, Pea, and Shellfish are not in the list yet; research them later. Settle the list before adding more foods, since each new one means rechecking every label.
 
 ### Slice 3 — Client-Side Search & Drawer Autocomplete Wiring
 
-"Wire the 'Food Name or Brand' input in the 'Rate a New Food' drawer to a client-side search utility over src/data/petFoods.json. Normalize both the query and dataset fields (lowercase, strip punctuation/apostrophes, normalize & to and) and match across brand, productName, searchAliases, and primaryProteins. When the user selects a suggestion, store the foodId on the log entry and auto-populate the Food Type dropdown if it hasn't been manually selected yet."
+"Wire the 'Food Name or Brand' input in the 'Rate a New Food' drawer to a client-side search utility over src/data/petFoods.json. Normalize both the query and dataset fields (lowercase, strip punctuation/apostrophes, normalize & to and) and match across brand, brand aliases, parentCompany, productLine, productName, searchAliases, and mainProteins, so searching "Petcurean" finds both Go! Solutions and Summit foods. When the user selects a suggestion, store the foodId on the log entry and auto-populate the Food Type dropdown if it hasn't been manually selected yet."
 
 ### Slice 4 — Custom Fallback & CLI Batch Importer
 

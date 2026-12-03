@@ -1,9 +1,6 @@
 import React from 'react';
-import {
-  addSensitivity,
-  COMMON_SENSITIVITIES,
-  type SensitivitiesDraft,
-} from '../utils/petProfile';
+import { COMMON_SENSITIVITIES } from '../data/sensitivities';
+import { addSensitivity, type SensitivitiesDraft } from '../utils/petProfile';
 import { isComposingText } from '../utils/keyboard';
 import { Button } from './Button';
 import { FormField } from './FormField';
@@ -17,7 +14,9 @@ export const PetSensitivitiesFields: React.FC<PetSensitivitiesFieldsProps> = ({
   draft,
   onChange,
 }) => {
-  const options = draft.items.reduce(addSensitivity, COMMON_SENSITIVITIES);
+  const options = draft.items.reduce<string[]>(addSensitivity, [
+    ...COMMON_SENSITIVITIES,
+  ]);
 
   const handleToggle = (item: string) =>
     onChange({

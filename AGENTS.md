@@ -38,7 +38,8 @@ npm run type-check   # Run TypeScript type checking
 npm run format       # Format maintained files with Prettier
 npm run format:check # Check formatting without edits
 npm run lint:css     # Check SCSS and alphabetical declarations
-npm run check        # Run formatting, lint, SCSS, types, and build
+npm run validate:foods # Check the pet food data
+npm run check        # Run formatting, lint, SCSS, food data, types, and build
 ```
 
 ---

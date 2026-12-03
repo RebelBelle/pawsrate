@@ -1,3 +1,4 @@
+import { COMMON_SENSITIVITIES } from '../data/sensitivities';
 import { toDateString } from './date';
 
 export type Species = 'dog' | 'cat';
@@ -48,18 +49,6 @@ export const SPECIES_LABELS: Record<Species, string> = {
   dog: 'Dog',
   cat: 'Cat',
 };
-
-export const COMMON_SENSITIVITIES = [
-  'Beef',
-  'Chicken',
-  'Corn',
-  'Dairy',
-  'Egg',
-  'Fish',
-  'Lamb',
-  'Soy',
-  'Wheat',
-];
 
 const LB_PER_KG = 2.2046226218;
 const MAX_WEIGHT: Record<WeightUnit, number> = { lb: 350, kg: 159 };

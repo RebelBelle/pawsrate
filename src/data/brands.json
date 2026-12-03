@@ -1,0 +1,100 @@
+[
+  {
+    "name": "Acana",
+    "slug": "acana",
+    "parentCompany": "Champion Petfoods",
+    "aliases": [],
+    "lines": ["Singles"]
+  },
+  {
+    "name": "Caledon Farms",
+    "slug": "caledon-farms",
+    "parentCompany": null,
+    "aliases": [],
+    "lines": []
+  },
+  {
+    "name": "Chien Gourmand",
+    "slug": "chien-gourmand",
+    "parentCompany": null,
+    "aliases": [],
+    "lines": []
+  },
+  {
+    "name": "Farmina",
+    "slug": "farmina",
+    "parentCompany": null,
+    "aliases": [],
+    "lines": ["N&D Tropical Selection"]
+  },
+  {
+    "name": "Go! Solutions",
+    "slug": "go-solutions",
+    "parentCompany": "Petcurean",
+    "aliases": ["Go Solutions"],
+    "lines": ["Booster"]
+  },
+  {
+    "name": "Hill's",
+    "slug": "hills",
+    "parentCompany": null,
+    "aliases": ["Hills"],
+    "lines": ["Science Diet", "Prescription Diet"]
+  },
+  {
+    "name": "K9 Natural",
+    "slug": "k9-natural",
+    "parentCompany": null,
+    "aliases": ["K9 Feline Natural"],
+    "lines": []
+  },
+  {
+    "name": "Nulo",
+    "slug": "nulo",
+    "parentCompany": null,
+    "aliases": [],
+    "lines": []
+  },
+  {
+    "name": "Performatrin",
+    "slug": "performatrin",
+    "parentCompany": "Pet Valu",
+    "aliases": [],
+    "lines": ["Ultra"]
+  },
+  {
+    "name": "Royal Canin",
+    "slug": "royal-canin",
+    "parentCompany": null,
+    "aliases": [],
+    "lines": []
+  },
+  {
+    "name": "Smack",
+    "slug": "smack",
+    "parentCompany": null,
+    "aliases": ["Smack Pet Food"],
+    "lines": []
+  },
+  {
+    "name": "Spot & Tango",
+    "slug": "spot-and-tango",
+    "parentCompany": null,
+    "aliases": ["Spot and Tango"],
+    "lines": ["UnKibble"]
+  },
+  {
+    "name": "Stella & Chewy's",
+    "slug": "stella-and-chewys",
+    "parentCompany": null,
+    "aliases": ["Stella and Chewys", "Stella Chewys"],
+    "lines": ["SuperBlends"]
+  },
+  {
+    "name": "Summit",
+    "slug": "summit",
+    "parentCompany": "Petcurean",
+    "aliases": [],
+    "lines": []
+  }
+]

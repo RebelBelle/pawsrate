@@ -14,7 +14,8 @@
     "lint:css": "stylelint \"src/**/*.scss\" --max-warnings 0",
     "lint:css:fix": "npm run lint:css -- --fix",
     "format:check": "prettier --check .",
-    "check": "npm run format:check && npm run lint && npm run lint:css && npm run type-check && npm run build"
+    "validate:foods": "node scripts/validateFoods.ts",
+    "check": "npm run format:check && npm run lint && npm run lint:css && npm run validate:foods && npm run type-check && npm run build"
   },
   "dependencies": {
     "bootstrap": "^5.3.9",
