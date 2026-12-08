@@ -7,6 +7,13 @@
     "lines": ["Singles"]
   },
   {
+    "name": "Blue Buffalo",
+    "slug": "blue-buffalo",
+    "parentCompany": "General Mills",
+    "aliases": ["Blue"],
+    "lines": ["BLUE Bits", "BLUE Stix"]
+  },
+  {
     "name": "Caledon Farms",
     "slug": "caledon-farms",
     "parentCompany": null,
@@ -21,11 +28,39 @@
     "lines": []
   },
   {
+    "name": "Cloud Star",
+    "slug": "cloud-star",
+    "parentCompany": null,
+    "aliases": [],
+    "lines": ["Tricky Trainers"]
+  },
+  {
+    "name": "Crumps' Naturals",
+    "slug": "crumps-naturals",
+    "parentCompany": null,
+    "aliases": ["Crumps"],
+    "lines": []
+  },
+  {
+    "name": "Etta Says!",
+    "slug": "etta-says",
+    "parentCompany": "Treat Planet",
+    "aliases": [],
+    "lines": []
+  },
+  {
     "name": "Farmina",
     "slug": "farmina",
     "parentCompany": null,
     "aliases": [],
     "lines": ["N&D Tropical Selection"]
+  },
+  {
+    "name": "Fromm",
+    "slug": "fromm",
+    "parentCompany": null,
+    "aliases": [],
+    "lines": ["Crunchy Os"]
   },
   {
     "name": "Go! Solutions",
@@ -42,6 +77,13 @@
     "lines": ["Science Diet", "Prescription Diet"]
   },
   {
+    "name": "Himalayan Pet Supply",
+    "slug": "himalayan-pet-supply",
+    "parentCompany": null,
+    "aliases": ["Himalayan Dog Chew"],
+    "lines": ["yakyCHARMS"]
+  },
+  {
     "name": "K9 Natural",
     "slug": "k9-natural",
     "parentCompany": null,
@@ -51,6 +93,13 @@
   {
     "name": "Nulo",
     "slug": "nulo",
+    "parentCompany": null,
+    "aliases": [],
+    "lines": []
+  },
+  {
+    "name": "Oven-Baked Tradition",
+    "slug": "oven-baked-tradition",
     "parentCompany": null,
     "aliases": [],
     "lines": []
@@ -96,5 +145,33 @@
     "parentCompany": "Petcurean",
     "aliases": [],
     "lines": []
+  },
+  {
+    "name": "Tilted Barn Pet Co.",
+    "slug": "tilted-barn-pet-co",
+    "parentCompany": null,
+    "aliases": ["Farm Fresh"],
+    "lines": []
+  },
+  {
+    "name": "Wild Bites",
+    "slug": "wild-bites",
+    "parentCompany": null,
+    "aliases": [],
+    "lines": []
+  },
+  {
+    "name": "Zoë",
+    "slug": "zoe",
+    "parentCompany": "Hagen",
+    "aliases": ["Zeus"],
+    "lines": ["Better Than Rawhide"]
+  },
+  {
+    "name": "Zuke's",
+    "slug": "zukes",
+    "parentCompany": "Purina",
+    "aliases": [],
+    "lines": ["Mini Naturals"]
   }
 ]

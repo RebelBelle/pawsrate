@@ -3,15 +3,17 @@ import { COMMON_SENSITIVITIES } from '../src/data/sensitivities.ts';
 import {
   FOOD_SPECIES,
   FOOD_TYPES,
+  HELD_REASONS,
   LIFE_STAGES,
   RAW_FORMATS,
+  type HeldFood,
   type PetFood,
   type PetFoodBrand,
 } from '../src/types/petFood.ts';
 import { createPetFoodId, toSlug } from '../src/utils/petFoodId.ts';
 
-// Raise this only once the pilot foods show the fields are right.
-const MAX_FOODS = 50;
+// Raise this only on purpose; the data ships with the app.
+const MAX_FOODS = 100;
 const MAX_SIMILARITY = 0.85;
 // Similar names that a person confirmed are different foods.
 const CONFIRMED_DIFFERENT = [
@@ -87,7 +89,7 @@ const FOOD_FIELDS: Record<keyof PetFood, FieldCheck> = {
   foodType: isOneOf(FOOD_TYPES),
   rawFormat: (value) => value === null || isOneOf(RAW_FORMATS)(value),
   lifeStage: (value) => value === null || isOneOf(LIFE_STAGES)(value),
-  mainProteins: (value) => isTextList(value) && value.length > 0,
+  mainProteins: isTextList,
   contains: isSensitivityList,
   unclear: isSensitivityList,
   tags: isTextList,
@@ -102,6 +104,15 @@ const BRAND_FIELDS: Record<keyof PetFoodBrand, FieldCheck> = {
   parentCompany: (value) => value === null || isText(value),
   aliases: isTextList,
   lines: isTextList,
+};
+
+const HELD_FIELDS: Record<keyof HeldFood, FieldCheck> = {
+  name: isText,
+  brand: isText,
+  reason: isOneOf(HELD_REASONS),
+  note: (value) => value === null || isText(value),
+  triedUrl: (value) => value === null || isSecureUrl(value),
+  lastTried: isPastDate,
 };
 
 const readList = (path: string): Data[] => {
@@ -259,9 +270,39 @@ const checkDuplicates = (foods: PetFood[]) => {
   });
 };
 
+// A held food whose name holds a brand name and a recorded product name
+// was probably added since; remove it from the held list.
+const checkHeldFoods = (
+  list: Data[],
+  foods: PetFood[],
+  brands: Map<string, PetFoodBrand>,
+) => {
+  const names = new Set<string>();
+  list.forEach((data, index) => {
+    const label = `Held ${isText(data.name) ? data.name : index + 1}`;
+    if (!checkFields(data, HELD_FIELDS, label)) return;
+
+    const held = data as unknown as HeldFood;
+    const slug = toSlug(held.name);
+    if (names.has(slug)) errors.push(`${label}: listed twice`);
+    names.add(slug);
+
+    const added = foods.find((food) => {
+      const brand = brands.get(food.brandSlug);
+      const brandNames = brand ? [brand.name, ...brand.aliases] : [];
+      return (
+        brandNames.some((name) => slug.includes(toSlug(name))) &&
+        slug.includes(toSlug(food.productName))
+      );
+    });
+    if (added) errors.push(`${label}: may already be added as ${added.id}`);
+  });
+};
+
 const [
   foodsPath = 'src/data/petFoods.json',
   brandsPath = 'src/data/brands.json',
+  heldPath = 'src/data/heldFoods.json',
 ] = process.argv.slice(2);
 
 const brands = checkBrands(readList(brandsPath));
@@ -281,6 +322,8 @@ if (foodList.length > MAX_FOODS) {
 }
 foods.forEach((food) => checkFood(food, brands));
 checkDuplicates(foods);
+const heldList = readList(heldPath);
+checkHeldFoods(heldList, foods, brands);
 
 if (errors.length > 0) {
   console.error(errors.join('\n'));
@@ -288,6 +331,6 @@ if (errors.length > 0) {
   process.exitCode = 1;
 } else {
   console.log(
-    `${foods.length} of ${MAX_FOODS} foods, ${brands.size} brands OK`,
+    `${foods.length} of ${MAX_FOODS} foods, ${brands.size} brands, ${heldList.length} held OK`,
   );
 }

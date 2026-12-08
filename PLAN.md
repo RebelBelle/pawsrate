@@ -111,7 +111,7 @@ PawsRate is a learning project for recording food preferences: what a pet tried,
 
 **Problem:** 30 foods are too few for most people to find what their pet eats, and adding each one by hand is slow.
 
-**System limits:** foods are recorded from brand sites, and label facts need a person to read the ingredient list. The checker caps the data at 50 foods.
+**System limits:** foods are recorded from brand sites, and label facts need a person to read the ingredient list. The checker caps the data at 100 foods (raised from 50 on 2026-12-08).
 
 **Rules:**
 
@@ -120,10 +120,16 @@ PawsRate is a learning project for recording food preferences: what a pet tried,
 - Match brand aliases to their brand, remove sizes and packaging from names, create ids the same way as today, and flag likely duplicates for a person to decide.
 - Never guess label facts or copy marketing text. Every food keeps a source link and the date checked, and one with no label read is tagged `needs label check`.
 - Imported foods pass the same checker as foods added by hand.
+- Only a label on the brand's own site is recorded. A food whose brand site has no label, or can't be read, is held back and listed for a person to check.
+- Any food type can have no main protein, such as a cheese chew or a plant-based diet; its label groups are still recorded.
+- Plain "gelatin" makes Beef and Pork unclear, like natural flavor.
+- When the brand renames a product, record the brand's current name and keep the old one as a search alias.
 
 **Done when:** a file of foods can be reviewed and added in one go, bad or duplicate rows are reported without changing the data, and the result passes `npm run validate:foods`.
 
-**Open questions:** what should the new cap be? Is Zod worth adding for outside data?
+**Hand batch (2026-12-08):** 13 of 29 requested treats added from 11 new brands (43 foods). The other 16 are in `heldFoods.json` with why each was held; the checker flags any that look added since. Recheck them before each new batch, and remove one once it is added or confirmed discontinued.
+
+**Open questions:** none. Zod is not needed yet: the checker covers hand-written data. Decide it when the import is built, since one schema could then check imports and type the data.
 
 ## Pet Profile (done)
 

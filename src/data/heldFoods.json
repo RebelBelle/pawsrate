@@ -1,0 +1,130 @@
+[
+  {
+    "name": "Artullano 20-in-1 Dog Multivitamin Soft Chews - Duck Flavor",
+    "brand": "Artullano",
+    "reason": "no_brand_site",
+    "note": "The brand site is a placeholder; marketplaces also list a 26-in-1 chew. Tag as supplement when added.",
+    "triedUrl": "https://artullano.com",
+    "lastTried": "2026-12-08"
+  },
+  {
+    "name": "Fido Dental Care Belly Bones with Yogurt",
+    "brand": "Fido",
+    "reason": "no_brand_site",
+    "note": "Retailers sell Fido treats as Fido Naturals; some are out of stock.",
+    "triedUrl": null,
+    "lastTried": "2026-12-08"
+  },
+  {
+    "name": "Fido Doozie Dental Bones Cheese",
+    "brand": "Fido",
+    "reason": "no_brand_site",
+    "note": "Retailers call it Fido Naturals Doozie Bone, Cheese.",
+    "triedUrl": null,
+    "lastTried": "2026-12-08"
+  },
+  {
+    "name": "Fido Doozie Dental Bones Peanut Butter",
+    "brand": "Fido",
+    "reason": "no_brand_site",
+    "note": "No retailer listing found either.",
+    "triedUrl": null,
+    "lastTried": "2026-12-08"
+  },
+  {
+    "name": "Fido Super Breath Dental Care Dog Bones with Added Chlorophyll",
+    "brand": "Fido",
+    "reason": "no_brand_site",
+    "note": "Retailers call it Fido Naturals Super Breath Bone; one store stopped carrying it.",
+    "triedUrl": null,
+    "lastTried": "2026-12-08"
+  },
+  {
+    "name": "Fruitables Skinny Minis Apple & Bacon Dog Treats",
+    "brand": "Fruitables",
+    "reason": "site_down",
+    "note": "fruitablespetfood.com timed out.",
+    "triedUrl": "https://www.fruitablespetfood.com",
+    "lastTried": "2026-12-08"
+  },
+  {
+    "name": "Fruitables Skinny Minis Pumpkin & Mango Dog Treats",
+    "brand": "Fruitables",
+    "reason": "site_down",
+    "note": "fruitablespetfood.com timed out. Retailer lists differ; newer ones add pork stock.",
+    "triedUrl": "https://www.fruitablespetfood.com",
+    "lastTried": "2026-12-08"
+  },
+  {
+    "name": "Great Jack's Beef Liver Dog Treats",
+    "brand": "Great Jack's",
+    "reason": "site_down",
+    "note": "greatjacks.com refused connections. Several Great Jack's products are called Beef Liver; confirm which one.",
+    "triedUrl": "https://greatjacks.com",
+    "lastTried": "2026-12-08"
+  },
+  {
+    "name": "Greenies Grain Free Teenie Dental Dog Treats",
+    "brand": "Greenies",
+    "reason": "possibly_discontinued",
+    "note": "Every grain-free Greenies page is gone.",
+    "triedUrl": "https://www.greenies.ca/dog-treats/dental-treats/greenies-grain-free-teenie-dog-dental-treats",
+    "lastTried": "2026-12-08"
+  },
+  {
+    "name": "NutriSource Grain Free Soft & Tender Bites Rabbit Dog Treats",
+    "brand": "NutriSource",
+    "reason": "possibly_discontinued",
+    "note": "Only Rabbit Little Bites, a different food with grains, is on the brand site.",
+    "triedUrl": "https://discovernutrisource.com/search?q=rabbit+bites",
+    "lastTried": "2026-12-08"
+  },
+  {
+    "name": "Pet Buzz Tiny Bites Smoked Canadian Bacon Recipe Dog Treats",
+    "brand": "Pet Buzz",
+    "reason": "no_brand_site",
+    "note": "Only Walmart.ca lists it.",
+    "triedUrl": null,
+    "lastTried": "2026-12-08"
+  },
+  {
+    "name": "Redbarn 6 in. Cow Tail Dog Chew",
+    "brand": "Redbarn",
+    "reason": "possibly_discontinued",
+    "note": "The product page now redirects to the home page.",
+    "triedUrl": "https://www.redbarn.com/products/cow-tail",
+    "lastTried": "2026-12-08"
+  },
+  {
+    "name": "Trader Joe's Chicken & Apple Recipe Sausage Style Dog Treats",
+    "brand": "Trader Joe's",
+    "reason": "no_label",
+    "note": "Not on traderjoes.com, which does not list every product.",
+    "triedUrl": "https://www.traderjoes.com",
+    "lastTried": "2026-12-08"
+  },
+  {
+    "name": "Trader Joe's Organic Chicken & Brown Rice Recipe Jerky Sticks",
+    "brand": "Trader Joe's",
+    "reason": "no_label",
+    "note": "Not on traderjoes.com, which does not list every product.",
+    "triedUrl": "https://www.traderjoes.com",
+    "lastTried": "2026-12-08"
+  },
+  {
+    "name": "TRÜMPS Choice Rewards Peanut Butter Dog Treats",
+    "brand": "TRÜMPS",
+    "reason": "site_down",
+    "note": "The product page returned a server error.",
+    "triedUrl": "https://sparkpet.ca/product/trumps-choice-rewards-natural-peanut-butter/",
+    "lastTried": "2026-12-08"
+  },
+  {
+    "name": "Zeus Better Bones Chicken Wrapped Twists Milk",
+    "brand": "Zeus",
+    "reason": "possibly_discontinued",
+    "note": "The Zoë Twists line has no milk flavor.",
+    "triedUrl": "https://www.zeuszoe.com/zoe/products/better-than-rawhide-twists/",
+    "lastTried": "2026-12-08"
+  }
+]

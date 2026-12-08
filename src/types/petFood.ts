@@ -5,6 +5,12 @@ export const FOOD_TYPES = ['dry_kibble', 'wet_food', 'raw', 'treat'] as const;
 export const RAW_FORMATS = ['frozen', 'freeze_dried', 'dehydrated'] as const;
 // Growth covers both puppies and kittens.
 export const LIFE_STAGES = ['growth', 'adult', 'senior', 'all'] as const;
+export const HELD_REASONS = [
+  'no_brand_site',
+  'no_label',
+  'site_down',
+  'possibly_discontinued',
+] as const;
 
 export interface PetFood {
   /** Never changes once added, even if the food is renamed */
@@ -19,6 +25,7 @@ export interface PetFood {
   rawFormat: (typeof RAW_FORMATS)[number] | null;
   /** Null when the brand does not state one */
   lifeStage: (typeof LIFE_STAGES)[number] | null;
+  /** Animal sources only; empty for plant-based foods */
   mainProteins: string[];
   /** Groups the label clearly lists. Absence never means a food is free of one. */
   contains: CommonSensitivity[];
@@ -39,4 +46,17 @@ export interface PetFoodBrand {
   parentCompany: string | null;
   aliases: string[];
   lines: string[];
+}
+
+/** A requested food that could not be recorded yet; recheck it later */
+export interface HeldFood {
+  /** The name as it was requested */
+  name: string;
+  brand: string;
+  reason: (typeof HELD_REASONS)[number];
+  note: string | null;
+  /** The brand page tried, or null when none was found */
+  triedUrl: string | null;
+  /** YYYY-MM-DD */
+  lastTried: string;
 }
