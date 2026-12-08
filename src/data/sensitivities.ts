@@ -3,6 +3,7 @@ export const COMMON_SENSITIVITIES = [
   'Chicken',
   'Corn',
   'Dairy',
+  'Duck',
   'Egg',
   'Fish',
   'Lamb',

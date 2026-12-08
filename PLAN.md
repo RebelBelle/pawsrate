@@ -66,7 +66,9 @@ PawsRate is a learning project for recording food preferences: what a pet tried,
 
 **Waiting:** the two Performatrin Bites come from a search summary, not a page or label we read, so they are tagged `needs label check`.
 
-**Open questions:** Duck, Pea, and Shellfish are not in the list yet; research them later. Settle the list before adding more foods, since each new one means rechecking every label.
+**Sensitivity list (settled 2026-12-08):** Duck was added, since vets often see dogs that react to chicken also react to duck, and it is a main protein in several foods. Pea and Shellfish were left out: pea is avoided over heart disease (DCM), not allergies, and shellfish is a rare allergen and rare in these foods; a pet's custom sensitivities can still record either. Every label was rechecked for Duck except the four Performatrin foods, whose pages block automated reading. The two Duck & Turkey recipes name duck, so they list it; the two Lamb & Pork recipes are tagged `needs label check` until a person checks them for duck.
+
+**Open questions:** none. Each new group still means rechecking every label.
 
 ### Slice 3: Food Search and Product Facts (done)
 
@@ -113,7 +115,7 @@ PawsRate is a learning project for recording food preferences: what a pet tried,
 
 **Rules:**
 
-- Start only after the open sensitivity list question in Slice 2 is settled.
+- The sensitivity list is settled (Slice 2). Adding a group later means rechecking every label first.
 - A batch of foods comes from a CSV or JSON file and changes nothing until it is reviewed.
 - Match brand aliases to their brand, remove sizes and packaging from names, create ids the same way as today, and flag likely duplicates for a person to decide.
 - Never guess label facts or copy marketing text. Every food keeps a source link and the date checked, and one with no label read is tagged `needs label check`.
@@ -201,7 +203,7 @@ PawsRate is a learning project for recording food preferences: what a pet tried,
 ## Minimum for a Working App
 
 - **Pet profile:** Create a pet profile and associate each food record with one; decide whether v1 supports multiple pets.
-- **Durable data:** Choose reversible local-first storage; keep profiles and food records after reloads; validate required fields and surface save/load failures. Built: the pet profile and photo are saved in the browser (`loadPetProfile`, `savePetProfile`); food records are not yet.
+- **Durable data:** Choose reversible local-first storage; keep profiles and food records after reloads; validate required fields and surface save/load failures. Built: the pet profile and photo are saved in the browser (`loadPetProfile`, `savePetProfile`); food records are not yet. For food records: save only the food id, rating, date, and notes, as entries hold today; a failed save shows its error where the save happened, with no toast or celebration; development sample entries are never saved and never replace real ones; records stay on one device until the Account Boundary is decided.
 - **Core verification:** Verify profile creation, reload persistence, and core food-log flows after storage is added.
 
 ## Later

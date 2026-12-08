@@ -10,11 +10,11 @@
     "lifeStage": "all",
     "mainProteins": ["Turkey"],
     "contains": ["Egg", "Fish", "Turkey"],
-    "unclear": ["Beef", "Chicken", "Lamb", "Pork"],
+    "unclear": ["Beef", "Chicken", "Duck", "Lamb", "Pork"],
     "tags": [],
     "searchAliases": [],
     "sourceUrl": "https://go-solutions.com/en-ca/dog-food/dry/skin-coat-care-turkey-recipe-with-grains",
-    "checkedOn": "2026-12-02"
+    "checkedOn": "2026-12-08"
   },
   {
     "id": "hills-science-diet-puppy-chicken-and-brown-rice-recipe-dog-dry-kibble",
@@ -27,11 +27,11 @@
     "lifeStage": "growth",
     "mainProteins": ["Chicken"],
     "contains": ["Chicken", "Corn", "Pork", "Soy", "Wheat"],
-    "unclear": ["Beef", "Fish", "Lamb", "Turkey"],
+    "unclear": ["Beef", "Duck", "Fish", "Lamb", "Turkey"],
     "tags": [],
     "searchAliases": [],
     "sourceUrl": "https://www.hillspet.com/dog-food/science-diet-puppy-original-dry",
-    "checkedOn": "2026-12-02"
+    "checkedOn": "2026-12-08"
   },
   {
     "id": "acana-singles-lamb-with-apple-recipe-dog-dry-kibble",
@@ -48,7 +48,7 @@
     "tags": [],
     "searchAliases": [],
     "sourceUrl": "https://www.acana.com/en-US/dogs/dog-food/singles,-lamb-with-apple-recipe/ns-aca-singles-lamb-new.html",
-    "checkedOn": "2026-12-02"
+    "checkedOn": "2026-12-08"
   },
   {
     "id": "stella-and-chewys-superblends-raw-coated-beef-beef-liver-and-lamb-recipe-superfoods-dog-dry-kibble",
@@ -65,7 +65,7 @@
     "tags": [],
     "searchAliases": [],
     "sourceUrl": "https://www.stellaandchewys.com/products/raw-coated-beef-beef-liver-lamb-superfoods",
-    "checkedOn": "2026-12-02"
+    "checkedOn": "2026-12-08"
   },
   {
     "id": "hills-science-diet-adult-7-chicken-and-barley-entree-dog-wet-food",
@@ -82,7 +82,7 @@
     "tags": [],
     "searchAliases": [],
     "sourceUrl": "https://www.hillspet.com/dog-food/science-diet-mature-adult-chicken-canned",
-    "checkedOn": "2026-12-02"
+    "checkedOn": "2026-12-08"
   },
   {
     "id": "hills-science-diet-adult-7-beef-and-barley-entree-dog-wet-food",
@@ -99,7 +99,7 @@
     "tags": [],
     "searchAliases": [],
     "sourceUrl": "https://www.hillspet.com/dog-food/science-diet-mature-adult-beef-barley-canned",
-    "checkedOn": "2026-12-02"
+    "checkedOn": "2026-12-08"
   },
   {
     "id": "hills-prescription-diet-i-d-low-fat-rice-vegetable-and-chicken-stew-dog-wet-food",
@@ -116,7 +116,7 @@
     "tags": ["veterinary diet"],
     "searchAliases": ["id Low Fat Rice, Vegetable and Chicken Stew"],
     "sourceUrl": "https://www.hillspet.com/dog-food/prescription-diet-id-low-fat-rice-vegetable-chicken-stew-digestive-care-canned",
-    "checkedOn": "2026-12-02"
+    "checkedOn": "2026-12-08"
   },
   {
     "id": "stella-and-chewys-chewys-chicken-freeze-dried-raw-dinner-patties-dog-raw",
@@ -133,7 +133,7 @@
     "tags": [],
     "searchAliases": [],
     "sourceUrl": "https://www.stellaandchewys.com/products/chewys-chicken-freeze-dried-raw-dinner-patties",
-    "checkedOn": "2026-12-02"
+    "checkedOn": "2026-12-08"
   },
   {
     "id": "stella-and-chewys-chewys-chicken-frozen-raw-patties-dog-raw",
@@ -150,7 +150,7 @@
     "tags": [],
     "searchAliases": [],
     "sourceUrl": "https://www.stellaandchewys.com/products/chewys-chicken-frozen-raw-patties",
-    "checkedOn": "2026-12-02"
+    "checkedOn": "2026-12-08"
   },
   {
     "id": "stella-and-chewys-beef-liver-treats-dog-treat",
@@ -167,7 +167,7 @@
     "tags": ["single ingredient"],
     "searchAliases": [],
     "sourceUrl": "https://www.stellaandchewys.com/products/beef-liver-treats",
-    "checkedOn": "2026-12-02"
+    "checkedOn": "2026-12-08"
   },
   {
     "id": "royal-canin-indoor-adult-cat-dry-kibble",
@@ -180,11 +180,11 @@
     "lifeStage": "adult",
     "mainProteins": ["Chicken"],
     "contains": ["Chicken", "Corn", "Egg", "Fish", "Wheat"],
-    "unclear": ["Beef", "Lamb", "Pork", "Turkey", "Soy"],
+    "unclear": ["Beef", "Duck", "Lamb", "Pork", "Soy", "Turkey"],
     "tags": [],
     "searchAliases": [],
     "sourceUrl": "https://www.royalcanin.com/us/cats/products/retail-products/indoor-adult-2529",
-    "checkedOn": "2026-12-02"
+    "checkedOn": "2026-12-08"
   },
   {
     "id": "hills-science-diet-adult-savory-beef-entree-cat-wet-food",
@@ -197,11 +197,11 @@
     "lifeStage": "adult",
     "mainProteins": ["Beef", "Turkey"],
     "contains": ["Beef", "Chicken", "Corn", "Egg", "Fish", "Pork", "Turkey"],
-    "unclear": ["Lamb"],
+    "unclear": ["Duck", "Lamb"],
     "tags": [],
     "searchAliases": [],
     "sourceUrl": "https://www.hillspet.com/cat-food/science-diet-adult-beef-entree-canned",
-    "checkedOn": "2026-12-02"
+    "checkedOn": "2026-12-08"
   },
   {
     "id": "nulo-pate-small-breed-duck-and-chickpeas-recipe-dog-wet-food",
@@ -213,12 +213,12 @@
     "rawFormat": null,
     "lifeStage": "all",
     "mainProteins": ["Duck", "Turkey"],
-    "contains": ["Fish", "Turkey"],
+    "contains": ["Duck", "Fish", "Turkey"],
     "unclear": ["Beef", "Chicken", "Lamb", "Pork"],
     "tags": [],
     "searchAliases": ["FreeStyle Small Breed Duck & Chickpeas Recipe"],
     "sourceUrl": "https://nulo.com/products/pate-small-breed-duck-chickpeas-recipe-for-dogs",
-    "checkedOn": "2026-12-02"
+    "checkedOn": "2026-12-08"
   },
   {
     "id": "go-solutions-sensitivities-limited-ingredient-lamb-dog-dry-kibble",
@@ -231,11 +231,11 @@
     "lifeStage": "all",
     "mainProteins": ["Lamb"],
     "contains": ["Lamb"],
-    "unclear": ["Beef", "Chicken", "Fish", "Pork", "Turkey"],
+    "unclear": ["Beef", "Chicken", "Duck", "Fish", "Pork", "Turkey"],
     "tags": [],
     "searchAliases": [],
     "sourceUrl": "https://go-solutions.com/en-ca/dog-food/dry/sensitivities-limited-ingredient-grain-free-lamb-recipe",
-    "checkedOn": "2026-12-02"
+    "checkedOn": "2026-12-08"
   },
   {
     "id": "go-solutions-booster-immune-health-minced-chicken-with-gravy-dog-wet-food",
@@ -252,7 +252,7 @@
     "tags": ["topper", "supplemental feeding only"],
     "searchAliases": ["Booster Immune Health Minced Chicken with Gravy"],
     "sourceUrl": "https://go-solutions.com/en-ca/dog-food/toppers/booster-immune-health-minced-chicken-with-gravy",
-    "checkedOn": "2026-12-02"
+    "checkedOn": "2026-12-08"
   },
   {
     "id": "smack-prairie-harvest-pork-dog-raw",
@@ -269,7 +269,7 @@
     "tags": [],
     "searchAliases": [],
     "sourceUrl": "https://www.smackpetfood.com/products/prairie-harvest-pork",
-    "checkedOn": "2026-12-02"
+    "checkedOn": "2026-12-08"
   },
   {
     "id": "spot-and-tango-unkibble-beef-barley-dog-dry-kibble",
@@ -286,7 +286,7 @@
     "tags": [],
     "searchAliases": [],
     "sourceUrl": "https://www.spotandtango.com/recipes/beef-and-barley",
-    "checkedOn": "2026-12-02"
+    "checkedOn": "2026-12-08"
   },
   {
     "id": "stella-and-chewys-chewys-chicken-meal-mixers-dog-raw",
@@ -303,7 +303,7 @@
     "tags": ["topper"],
     "searchAliases": [],
     "sourceUrl": "https://www.stellaandchewys.com/products/chewys-chicken-meal-mixers",
-    "checkedOn": "2026-12-02"
+    "checkedOn": "2026-12-08"
   },
   {
     "id": "stella-and-chewys-duck-duck-goose-meal-mixers-dog-raw",
@@ -315,12 +315,12 @@
     "rawFormat": "freeze_dried",
     "lifeStage": null,
     "mainProteins": ["Duck", "Turkey", "Goose"],
-    "contains": ["Turkey"],
+    "contains": ["Duck", "Turkey"],
     "unclear": [],
     "tags": ["topper"],
     "searchAliases": [],
     "sourceUrl": "https://www.stellaandchewys.com/products/duck-duck-goose-meal-mixers",
-    "checkedOn": "2026-12-02"
+    "checkedOn": "2026-12-08"
   },
   {
     "id": "stella-and-chewys-stellas-super-beef-meal-mixers-dog-raw",
@@ -337,7 +337,7 @@
     "tags": ["topper"],
     "searchAliases": [],
     "sourceUrl": "https://www.stellaandchewys.com/products/stellas-super-beef-meal-mixers",
-    "checkedOn": "2026-12-02"
+    "checkedOn": "2026-12-08"
   },
   {
     "id": "stella-and-chewys-tantalizing-turkey-meal-mixers-dog-raw",
@@ -354,7 +354,7 @@
     "tags": ["topper"],
     "searchAliases": [],
     "sourceUrl": "https://www.stellaandchewys.com/products/tantalizing-turkey-meal-mixers",
-    "checkedOn": "2026-12-02"
+    "checkedOn": "2026-12-08"
   },
   {
     "id": "summit-farmstead-feast-pork-meal-lamb-meal-recipe-for-adult-dogs-dog-dry-kibble",
@@ -367,11 +367,11 @@
     "lifeStage": "adult",
     "mainProteins": ["Pork", "Lamb"],
     "contains": ["Chicken", "Lamb", "Pork"],
-    "unclear": ["Beef", "Fish", "Turkey"],
+    "unclear": ["Beef", "Duck", "Fish", "Turkey"],
     "tags": [],
     "searchAliases": [],
     "sourceUrl": "https://summitpetfood.com/en-us/dog-food/farmstead-feast-pork-meal-lamb-meal-recipe",
-    "checkedOn": "2026-12-02"
+    "checkedOn": "2026-12-08"
   },
   {
     "id": "caledon-farms-freeze-dried-coated-lamb-recipe-dog-dry-kibble",
@@ -384,11 +384,11 @@
     "lifeStage": "adult",
     "mainProteins": ["Lamb"],
     "contains": ["Fish", "Lamb"],
-    "unclear": ["Beef", "Chicken", "Pork", "Turkey"],
+    "unclear": ["Beef", "Chicken", "Duck", "Pork", "Turkey"],
     "tags": [],
     "searchAliases": [],
     "sourceUrl": "https://caledonfarms.com/products/freeze-dried-coated-lamb-recipe-3-9lb",
-    "checkedOn": "2026-12-02"
+    "checkedOn": "2026-12-08"
   },
   {
     "id": "chien-gourmand-lamb-meal-topper-dog-wet-food",
@@ -405,7 +405,7 @@
     "tags": ["topper"],
     "searchAliases": ["Lamb Meal Booster"],
     "sourceUrl": "https://chiengourmand.com/en/products/lamb-meal-topper",
-    "checkedOn": "2026-12-02"
+    "checkedOn": "2026-12-08"
   },
   {
     "id": "farmina-n-and-d-tropical-selection-lamb-spelt-oats-and-tropical-fruits-adult-mini-dog-dry-kibble",
@@ -424,7 +424,7 @@
       "ND Tropical Selection Lamb, Spelt, Oats and Tropical Fruits Adult Mini"
     ],
     "sourceUrl": "https://www.farmina.com/ca/eshop/dog-food/n&d-tropical-selection-canine/1015-lamb,-spelt,-oats-and-tropical-fruits-adult-mini.html",
-    "checkedOn": "2026-12-02"
+    "checkedOn": "2026-12-08"
   },
   {
     "id": "k9-natural-lamb-feast-dog-raw",
@@ -441,7 +441,7 @@
     "tags": ["topper"],
     "searchAliases": ["Lamb Feast Freeze-Dried Dog Food"],
     "sourceUrl": "https://www.k9felinenatural.com/products/lamb-feast-freeze-dried-dog-food",
-    "checkedOn": "2026-12-02"
+    "checkedOn": "2026-12-08"
   },
   {
     "id": "performatrin-ultra-freeze-dried-raw-bites-duck-and-turkey-recipe-dog-raw",
@@ -453,7 +453,7 @@
     "rawFormat": "freeze_dried",
     "lifeStage": "all",
     "mainProteins": ["Duck", "Turkey"],
-    "contains": ["Fish", "Turkey"],
+    "contains": ["Duck", "Fish", "Turkey"],
     "unclear": [],
     "tags": ["needs label check", "topper"],
     "searchAliases": [],
@@ -470,7 +470,7 @@
     "rawFormat": "freeze_dried",
     "lifeStage": "all",
     "mainProteins": ["Duck", "Turkey"],
-    "contains": ["Fish", "Turkey"],
+    "contains": ["Duck", "Fish", "Turkey"],
     "unclear": [],
     "tags": ["topper"],
     "searchAliases": [],
@@ -506,7 +506,7 @@
     "mainProteins": ["Lamb", "Pork"],
     "contains": ["Fish", "Lamb", "Pork"],
     "unclear": [],
-    "tags": ["topper"],
+    "tags": ["needs label check", "topper"],
     "searchAliases": [],
     "sourceUrl": "https://www.petvalu.ca/product/performatrin-ultra-freeze-dried-raw-patties-lamb-pork-recipe-dog-food/FCM07097",
     "checkedOn": "2026-12-02"
