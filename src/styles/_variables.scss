@@ -1,3 +1,5 @@
+@use 'sass:color';
+
 // Variables
 
 // file:///Users/kristina/Sites/GitHub%20Workspace/PawsRate/node_modules/bootstrap/scss/_variables.scss
@@ -65,8 +67,28 @@ $btn-border-radius-sm: $border-radius;
 // Forms
 $form-label-font-weight: $font-weight-bold;
 $input-bg: $white;
+
+// A solid tint of the text color, shared with the segmented control's track.
+// Solid, so overlapping borders in input groups don't show darker seams.
+$input-border-color: color.mix($body-color, $white, 10%);
+
+// Fields get a thicker border than buttons; their padding gives the extra
+// back, so a field stays the same height as a button beside it.
+$input-border-width: 3px;
+$input-padding-y: $input-btn-padding-y - 0.125rem;
+$input-padding-y-sm: $input-btn-padding-y-sm - 0.125rem;
+
+// An empty shadow, not none: Bootstrap joins it with the focus glow, and none
+// would drop the glow (null falls back to its inset shadow).
+$input-box-shadow: 0 0 transparent;
+$form-select-box-shadow: $input-box-shadow;
+$input-border-radius: $btn-border-radius;
+$input-border-radius-sm: $btn-border-radius-sm;
 $input-group-addon-color: $body-secondary-color;
 $input-group-addon-bg: $white;
+
+// Bootstrap's default, named here so custom controls can share it.
+$input-focus-border-color: color.mix($primary, $white, 50%);
 
 // Cards
 $card-border-width: 0;

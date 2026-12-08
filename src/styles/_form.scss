@@ -3,10 +3,44 @@
 
 // Form Fields
 
+// Parts meet without inner borders, and focus lights up the whole group, so
+// addons read as part of one field.
 .input-group {
-  > .btn-icon {
-    background-color: $input-bg;
+  border-radius: $input-border-radius;
+  transition: box-shadow var(--transition-fast);
+
+  &:focus-within {
+    @include focus-ring;
+
+    > * {
+      border-color: $input-focus-border-color;
+    }
+  }
+
+  > .form-control:focus,
+  > .form-select:focus {
     box-shadow: none;
+  }
+
+  // Coral marks a button addon as clickable.
+  > .btn {
+    --bs-btn-active-bg: var(--bs-primary-bg-subtle);
+    --bs-btn-active-border-color: #{$input-border-color};
+    --bs-btn-active-color: var(--bs-primary);
+    --bs-btn-bg: #{$input-bg};
+    --bs-btn-border-color: #{$input-border-color};
+    --bs-btn-border-width: #{$input-border-width};
+    --bs-btn-color: var(--bs-primary);
+    --bs-btn-focus-box-shadow: none;
+    --bs-btn-hover-bg: var(--bs-primary-bg-subtle);
+    --bs-btn-hover-border-color: #{$input-border-color};
+    --bs-btn-hover-color: var(--bs-primary);
+
+    box-shadow: none;
+  }
+
+  > .btn-icon {
+    height: auto;
   }
 
   > .input-group-text:first-child {
@@ -14,11 +48,11 @@
   }
 
   > :not(:first-child) {
-    border-left-color: transparent;
+    border-left-width: 0;
   }
 
   > :not(:last-child) {
-    border-right-color: transparent;
+    border-right-width: 0;
   }
 }
 

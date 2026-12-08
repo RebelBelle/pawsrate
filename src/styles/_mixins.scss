@@ -22,3 +22,11 @@
 
   justify-content: $justify;
 }
+
+// Matches Bootstrap's .focus-ring, for elements that can't take the class.
+@mixin focus-ring($shadow: null) {
+  box-shadow:
+    0 0 0 var(--bs-focus-ring-width) var(--bs-focus-ring-color),
+    $shadow;
+  outline: 0;
+}

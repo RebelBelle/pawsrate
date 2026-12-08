@@ -360,6 +360,7 @@ export const DashboardPage: React.FC = () => {
             {loggedFoods.length > 0 && (
               <SegmentedControl
                 label="Food Log View"
+                size="sm"
                 options={FOOD_LOG_VIEWS}
                 value={foodLogView}
                 onChange={setFoodLogView}

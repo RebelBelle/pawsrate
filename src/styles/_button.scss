@@ -2,7 +2,9 @@
 @use 'variables' as *;
 
 .btn-primary {
+  --bs-btn-active-color: var(--bs-white);
   --bs-btn-color: var(--bs-white);
+  --bs-btn-disabled-color: var(--bs-white);
   --bs-btn-hover-color: var(--bs-white);
 
   background-image: var(--bs-gradient);

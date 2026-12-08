@@ -1,51 +1,47 @@
 @use 'variables' as v;
 
+// Restyles Bootstrap's .btn-group of .btn-check radios. The track's inset is
+// taken back out of the buttons' padding, so the group stays the height of a
+// form field (or of a small button with .btn-group-sm).
 .segmented-control {
-  background: v.$white;
-  border: 1px solid v.$plum;
-  border-radius: v.$border-radius;
-  display: inline-flex;
+  --segmented-inset: 0.25rem;
+  --segmented-padding-y: #{v.$input-btn-padding-y};
+  --segmented-radius: #{v.$btn-border-radius};
 
-  > label {
+  // Same tint as form field borders.
+  background: v.$input-border-color;
+  border-radius: var(--segmented-radius);
+  gap: var(--segmented-inset);
+  padding: var(--segmented-inset);
+
+  &.btn-group-sm {
+    --segmented-inset: 0.1875rem;
+    --segmented-padding-y: #{v.$input-btn-padding-y-sm};
+    --segmented-radius: calc(#{v.$btn-border-radius-sm} + 0.1875rem);
+  }
+
+  > .btn {
+    --bs-btn-active-bg: #{v.$white};
+    --bs-btn-active-border-color: transparent;
+    --bs-btn-active-color: #{v.$primary};
+    --bs-btn-active-shadow: 0 1px 3px #{rgba(v.$body-color, 0.15)};
+    --bs-btn-box-shadow: none;
+    --bs-btn-focus-box-shadow: 0 0 0 var(--bs-focus-ring-width)
+      var(--bs-focus-ring-color);
+
+    // Darker than secondary text, to keep 4.5:1 on the track.
+    --bs-btn-color: #{rgba(v.$body-color, 0.8)};
+    --bs-btn-hover-border-color: transparent;
+    --bs-btn-hover-color: var(--bs-body-color);
+    --bs-btn-padding-y: calc(
+      var(--segmented-padding-y) - var(--segmented-inset)
+    );
+
     align-items: center;
-    color: v.$plum;
-    cursor: pointer;
+    border-radius: calc(var(--segmented-radius) - var(--segmented-inset));
     display: inline-flex;
-    font-size: v.$font-size-base * 0.875;
-    font-weight: var(--font-weight-semibold);
     gap: var(--space-sm);
-    padding: v.$input-btn-padding-y-sm v.$input-btn-padding-x-sm;
-    position: relative;
-    transition:
-      background-color var(--transition-fast),
-      color var(--transition-fast);
-
-    + label {
-      border-left: 1px solid v.$plum;
-    }
-
-    &:first-child {
-      border-radius: calc(#{v.$border-radius} - 1px) 0 0
-        calc(#{v.$border-radius} - 1px);
-    }
-
-    &:last-child {
-      border-radius: 0 calc(#{v.$border-radius} - 1px)
-        calc(#{v.$border-radius} - 1px) 0;
-    }
-
-    &:hover {
-      background: var(--bs-secondary-bg);
-    }
-
-    &:has(:focus-visible) {
-      outline: 2px solid v.$primary;
-      outline-offset: 3px;
-    }
-
-    &:has(:checked) {
-      background: v.$plum;
-      color: v.$white;
-    }
+    justify-content: center;
+    margin-left: 0;
   }
 }
