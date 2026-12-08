@@ -139,7 +139,7 @@ export const PetProfileForm: React.FC<PetProfileFormProps> = ({
   const closeButton = (
     <Button
       size="sm"
-      className="btn-light btn-icon rounded-circle align-self-start flex-shrink-0 ms-auto"
+      className="btn-light btn-icon rounded-circle align-self-start ms-auto"
       aria-label="Cancel Editing"
       onClick={onCancel}>
       <X size={16} aria-hidden="true" />

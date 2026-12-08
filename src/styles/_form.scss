@@ -30,19 +30,6 @@
 
 // Form Layouts
 
-.form-section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-}
-
-.form-section-title {
-  color: var(--bs-secondary-color);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  margin: 0;
-}
-
 .form-row {
   display: grid;
   gap: var(--space-lg);

@@ -68,13 +68,60 @@ PawsRate is a learning project for recording food preferences: what a pet tried,
 
 **Open questions:** Duck, Pea, and Shellfish are not in the list yet; research them later. Settle the list before adding more foods, since each new one means rechecking every label.
 
-### Slice 3 — Client-Side Search & Drawer Autocomplete Wiring
+### Slice 3: Food Search and Product Facts (done)
 
-"Wire the 'Food Name or Brand' input in the 'Rate a New Food' drawer to a client-side search utility over src/data/petFoods.json. Normalize both the query and dataset fields (lowercase, strip punctuation/apostrophes, normalize & to and) and match across brand, brand aliases, parentCompany, productLine, productName, searchAliases, and mainProteins, so searching "Petcurean" finds both Go! Solutions and Summit foods. When the user selects a suggestion, store the foodId on the log entry and auto-populate the Food Type dropdown if it hasn't been manually selected yet."
+**Problem:** the drawer's food search has no data, so no new food can be saved. Entries also keep their own copy of the food's name and type, so two entries for one food can disagree.
 
-### Slice 4 — Custom Fallback & CLI Batch Importer
+**System limits:** search runs in the browser over at most 50 foods that ship with the app. Entries last only until reload, so none need migrating. Only foods in the data can be logged. There is no test runner.
 
-"Add a 'Can't find it? Add custom food' option at the bottom of the autocomplete dropdown that lets the user enter a custom food name/brand, saving it to localStorage with verified: false so logging is never blocked. Also build a CLI batch importer (scripts/import-foods.js) that accepts a raw JSON/CSV file, maps brand aliases to canonical names, strips weight/packaging strings via regex, flags >85% fuzzy duplicates for manual review, generates deterministic slug IDs, and validates the merged output with npm run validate:foods."
+**Rules:**
+
+- Product facts belong to the food. An entry stores only the food's id, rating, date, and notes; name and type are looked up. Food Type is not an input when adding or editing. This replaces the earlier auto-fill idea.
+- A food is never removed from the data once added, so every entry keeps its food.
+- The development sample entries use real foods from the data, with the same shape as any other entry. About five cover each rating, Still Testing, one food logged twice with a changed rating, and an entry with no date. Their notes describe only the pet's reaction, never the brand.
+- Queries and food text are compared the same way, reusing `toSlug`: case, accents, apostrophes, and punctuation do not matter, and `&` equals `and`. A query needs two letters or digits after that.
+- Every word in the query must start a word in one of the searched fields, in any order. Words can match different fields, so "petcurean lamb" works.
+- Searched fields: brand, brand aliases, maker, product line, product name, search aliases, main proteins, food type (and raw format), and the `topper` tag. Other tags, such as `needs label check`, are never searched.
+- Spellings this misses, such as "nd" for N&D or "id" for i/d, are fixed with aliases in the data. No typo matching yet.
+- Order: the pet's own species, then name, line, and brand matches ahead of matches that need the maker, protein, type, or topper, then alphabetical. Foods for the other species stay findable and are clearly identified.
+- Names that look alike can be told apart by brand, species, and type, not by color alone.
+- The same food can be logged again, since pets change their minds. People are told it is already logged before they save, and it never blocks saving.
+- A new entry's date starts as today in local time and can be cleared or changed.
+- Editing keeps the entry's food fixed. Changing the search text after choosing a food clears the choice.
+- Every result is reachable and kept in view by keyboard, Escape closes the results before the drawer, and screen readers hear whether there are results.
+- The food log's own search keeps finding entries by the food's name and brand, and by notes.
+- Remove what the data cannot fill: image, ingredients, categories, and labels in the drawer, and the entry's unused tags. Add no packages.
+
+**Done when:**
+
+- "Petcurean" finds all Go! Solutions and Summit foods; "hills", "Hill's", "entree", "spot & tango", "nd", and "topper" find what they should; "label check" and nonsense find nothing, and say so.
+- For a cat, "beef" lists the cat food first; for a dog, the dog foods.
+- A food can be found, chosen, saved, edited, and logged again by keyboard and by touch, at phone and desktop widths, in light and dark.
+- Two entries for one food always show the same name and type.
+- A new Loved It food gets confetti, and other new foods get only the toast, as the save table says.
+- `npm run check` passes.
+
+**Not in this slice:** custom foods (undecided, see Later), saving entries across reloads, sensitivity matches, and upgrading the food log search.
+
+**Built:** search and product lookups in `petFoodCatalog.ts`; food rows and the chosen food in `FoodSummary`, with previous tries in the drawer; entries hold `foodId` and look up name and type. Rating labels moved to `foodRating.ts`. Aliases added for N&D and i/d.
+
+### Slice 4: Growing the Food Data
+
+**Problem:** 30 foods are too few for most people to find what their pet eats, and adding each one by hand is slow.
+
+**System limits:** foods are recorded from brand sites, and label facts need a person to read the ingredient list. The checker caps the data at 50 foods.
+
+**Rules:**
+
+- Start only after the open sensitivity list question in Slice 2 is settled.
+- A batch of foods comes from a CSV or JSON file and changes nothing until it is reviewed.
+- Match brand aliases to their brand, remove sizes and packaging from names, create ids the same way as today, and flag likely duplicates for a person to decide.
+- Never guess label facts or copy marketing text. Every food keeps a source link and the date checked, and one with no label read is tagged `needs label check`.
+- Imported foods pass the same checker as foods added by hand.
+
+**Done when:** a file of foods can be reviewed and added in one go, bad or duplicate rows are reported without changing the data, and the result passes `npm run validate:foods`.
+
+**Open questions:** what should the new cap be? Is Zod worth adding for outside data?
 
 ## Pet Profile (done)
 
@@ -170,6 +217,30 @@ PawsRate is a learning project for recording food preferences: what a pet tried,
 **Done when:** a user can position and zoom a chosen photo so the pet's face is framed as they want, on phone and desktop, and the saved avatar matches what they saw.
 
 **Open questions:** should the original be kept so a photo can be reframed later? Is a library worth adding for gestures?
+
+### Foods Missing From the Data (undecided)
+
+**Problem:** a food that is not in the data cannot be logged.
+
+**System limits:** foods typed in by users bring typos, duplicates, and wrong types, with no label facts. A request that is reviewed first needs somewhere to be sent, which depends on the Account Boundary.
+
+**Rules:** an entry never holds its own product facts, and growing the data comes first.
+
+**Done when:** it is decided whether missing foods need more than growing the data, and the app matches that decision.
+
+**Open questions:** are custom foods wanted at all, or is a reviewed request enough?
+
+### Sensitivity Matches
+
+**Problem:** the profile lists a pet's sensitivities and foods record what they list or could hide, but nothing connects them.
+
+**System limits:** only the common sensitivities are recorded for foods. Custom entries, such as Duck, cannot be matched to `contains`, and two foods still need a label check.
+
+**Rules:** never imply that a food is free of something, or safe. Tell "lists it" apart from "could hide it".
+
+**Done when:** someone choosing a food learns whether it lists or could hide one of their pet's sensitivities, and what could not be checked.
+
+**Open questions:** how should custom sensitivities and unchecked labels be treated?
 
 ### Other
 

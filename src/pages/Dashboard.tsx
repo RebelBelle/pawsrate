@@ -18,14 +18,14 @@ import {
   celebrateProfile,
   type Celebration,
 } from '../utils/celebration';
-import { toDateString } from '../utils/date';
+import { formatDate, toDateString } from '../utils/date';
+import { formatRating, getRatingBadgeClass } from '../utils/foodRating';
+import {
+  formatFoodName,
+  formatFoodType,
+  getPetFood,
+} from '../utils/petFoodCatalog';
 import type { PetProfile } from '../utils/petProfile';
-
-const RATING_LABELS: Record<string, string> = {
-  loved: 'Loved It',
-  not_fan: 'Not a Fan',
-  neutral: 'Meh / Neutral',
-};
 
 const CELEBRATION_MS = 4000;
 
@@ -62,25 +62,11 @@ const FOOD_LOG_FILTERS: { value: FoodLogFilter; label: string }[] = [
   { value: 'still_testing', label: 'Still Testing' },
 ];
 
-const FOOD_TYPE_LABELS: Record<string, string> = {
-  dry_kibble: 'Dry Kibble',
-  wet_food: 'Wet Food',
-  raw: 'Raw',
-  treat: 'Treat',
+// Ids never change or leave the food data, so an unknown one is unexpected.
+const getFoodName = (foodId: string) => {
+  const food = getPetFood(foodId);
+  return food ? formatFoodName(food) : 'Unknown food';
 };
-
-const RATING_BADGE_CLASSES: Record<string, string> = {
-  loved: 'bg-success-subtle text-success-emphasis',
-  not_fan: 'bg-danger-subtle text-danger-emphasis',
-  neutral: 'bg-secondary-subtle text-secondary-emphasis',
-};
-
-const formatFoodDate = (date: string) =>
-  new Date(`${date}T00:00:00`).toLocaleDateString(undefined, {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
 
 const dateDaysAgo = (daysAgo: number) => {
   const date = new Date();
@@ -89,30 +75,39 @@ const dateDaysAgo = (daysAgo: number) => {
   return toDateString(date);
 };
 
+const SKIN_COAT_TURKEY =
+  'go-solutions-skin-coat-care-turkey-with-grains-dog-dry-kibble';
+
 const createSampleFoodEntries = (): FoodFormData[] => [
   {
-    foodName: 'Chicken & Rice Kibble',
+    foodId: SKIN_COAT_TURKEY,
     rating: 'loved',
-    foodType: 'dry_kibble',
-    dateTried: dateDaysAgo(3),
-    tags: [],
-    notes: 'Finished the portion and seemed eager for the next meal.',
+    dateTried: dateDaysAgo(34),
+    notes: 'Cleaned the bowl and waited by it for more.',
   },
   {
-    foodName: 'Pumpkin Soft Chews',
+    foodId: 'hills-science-diet-adult-7-chicken-and-barley-entree-dog-wet-food',
+    rating: 'neutral',
+    dateTried: '',
+    notes: 'Ate about half, then lost interest.',
+  },
+  {
+    foodId: 'stella-and-chewys-beef-liver-treats-dog-treat',
+    rating: 'loved',
+    dateTried: dateDaysAgo(10),
+    notes: 'Sits politely the moment the bag opens.',
+  },
+  {
+    foodId: SKIN_COAT_TURKEY,
     rating: 'not_fan',
-    foodType: 'treat',
-    dateTried: dateDaysAgo(5),
-    tags: [],
-    notes: 'Took a few bites, then left the rest.',
+    dateTried: dateDaysAgo(6),
+    notes: 'Picked around it this week.',
   },
   {
-    foodName: 'Salmon Wet Food',
+    foodId: 'k9-natural-lamb-feast-dog-raw',
     rating: null,
-    foodType: 'wet_food',
     dateTried: dateDaysAgo(0),
-    tags: [],
-    notes: 'Trying it over a few meals; no rating recorded yet.',
+    notes: 'Trying it as a topper over a few meals.',
   },
 ];
 
@@ -171,7 +166,8 @@ export const DashboardPage: React.FC = () => {
           ? food.rating === null
           : food.rating === filter,
       );
-    const searchableText = `${food.foodName} ${food.notes}`.toLowerCase();
+    const searchableText =
+      `${getFoodName(food.foodId)} ${food.notes}`.toLowerCase();
     const matchesSearch = searchableText.includes(normalizedFoodSearchQuery);
 
     return matchesFilter && matchesSearch;
@@ -449,31 +445,22 @@ export const DashboardPage: React.FC = () => {
             className={isListView ? 'food-log-timeline' : 'food-log-grid'}
             aria-label="Food log entries">
             {filteredFoods.map(({ food, index }) => {
-              const ratingLabel = food.rating
-                ? (RATING_LABELS[food.rating] ?? 'Not rated')
-                : 'Still testing';
-              const ratingBadgeClass = food.rating
-                ? (RATING_BADGE_CLASSES[food.rating] ??
-                  'bg-secondary-subtle text-secondary-emphasis')
-                : 'bg-secondary-subtle text-secondary-emphasis';
+              const petFood = getPetFood(food.foodId);
+              const foodName = getFoodName(food.foodId);
               const ratingBadge = (
-                <span className={`badge ${ratingBadgeClass}`}>
-                  {ratingLabel}
+                <span className={`badge ${getRatingBadgeClass(food.rating)}`}>
+                  {formatRating(food.rating)}
                 </span>
               );
               const entryDate = (
                 <time
                   className="food-entry-date"
                   dateTime={food.dateTried || undefined}>
-                  {food.dateTried
-                    ? formatFoodDate(food.dateTried)
-                    : 'Date not set'}
+                  {food.dateTried ? formatDate(food.dateTried) : 'Date not set'}
                 </time>
               );
               const entryTitle = (
-                <h3 className="food-entry-title">
-                  {food.foodName || 'Unnamed food'}
-                </h3>
+                <h3 className="food-entry-title">{foodName}</h3>
               );
 
               return (
@@ -489,7 +476,7 @@ export const DashboardPage: React.FC = () => {
                           <Button
                             type="button"
                             className="btn-light btn-icon rounded-circle"
-                            aria-label={`Actions for ${food.foodName || 'food'}`}
+                            aria-label={`Actions for ${foodName}`}
                             data-bs-toggle="dropdown"
                             aria-expanded="false">
                             <MoreHorizontal size={18} aria-hidden="true" />
@@ -512,7 +499,7 @@ export const DashboardPage: React.FC = () => {
                                 onClick={() =>
                                   setPendingFoodDeletion({
                                     index,
-                                    foodName: food.foodName,
+                                    foodName,
                                   })
                                 }>
                                 Delete
@@ -523,9 +510,7 @@ export const DashboardPage: React.FC = () => {
                       </div>
                       {!isListView && entryTitle}
                       <p className="food-entry-meta">
-                        {food.foodType
-                          ? (FOOD_TYPE_LABELS[food.foodType] ?? food.foodType)
-                          : 'Type not set'}
+                        {petFood ? formatFoodType(petFood) : 'Type not set'}
                       </p>
                       {food.notes.trim() ? (
                         <p className="mb-0 text-break">{food.notes}</p>
@@ -543,6 +528,8 @@ export const DashboardPage: React.FC = () => {
         isOpen={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}
         petName={petName}
+        petSpecies={petProfile.species}
+        loggedFoods={loggedFoods}
         initialFood={initialFood}
         onSave={handleSaveFood}
       />

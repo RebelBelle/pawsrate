@@ -1,11 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { X } from 'lucide-react';
+import { formatDate, toDateString } from '../utils/date';
 import { hasIncompleteInput } from '../utils/form';
+import { formatRating, getRatingBadgeClass } from '../utils/foodRating';
+import { getPetFood } from '../utils/petFoodCatalog';
+import type { Species } from '../utils/petProfile';
 import { Button } from './Button';
 import { FormField } from './FormField';
-import {
-  FoodAutocomplete,
-  type FoodAutocompleteOption,
-} from './FoodAutocomplete';
+import { FoodAutocomplete } from './FoodAutocomplete';
+import { FoodSummary } from './FoodSummary';
 
 interface RatingOption {
   id: string;
@@ -16,17 +19,18 @@ interface DrawerRateFoodProps {
   isOpen: boolean;
   onClose: () => void;
   petName: string;
+  petSpecies: Species;
+  loggedFoods: FormData[];
   initialFood?: FormData;
   width?: string;
   onSave?: (formData: FormData) => void;
 }
 
 export interface FormData {
-  foodName: string;
+  /** Product facts such as name and type are looked up by this id */
+  foodId: string;
   rating: string | null;
-  foodType: string;
   dateTried: string;
-  tags: string[];
   notes: string;
 }
 
@@ -37,29 +41,36 @@ const RATING_OPTIONS: RatingOption[] = [
 ];
 
 const createEmptyFormData = (): FormData => ({
-  foodName: '',
+  foodId: '',
   rating: null,
-  foodType: '',
-  dateTried: '',
-  tags: [],
+  dateTried: toDateString(new Date()),
   notes: '',
 });
 
-const ProductImage: React.FC<{ imageUrl?: string; productName: string }> = ({
-  imageUrl,
-  productName,
-}) => {
-  const [hasImageError, setHasImageError] = useState(false);
-  if (!imageUrl || hasImageError) return null;
+const PreviousTries: React.FC<{ tries: FormData[] }> = ({ tries }) => {
+  if (tries.length === 0) return null;
+
+  const [latest] = [...tries].sort((a, b) =>
+    b.dateTried.localeCompare(a.dateTried),
+  );
 
   return (
-    <img
-      className="autocomplete__image"
-      src={imageUrl}
-      alt={`Product image for ${productName}`}
-      loading="lazy"
-      onError={() => setHasImageError(true)}
-    />
+    <p className="food-choice__tries">
+      <span className="badge bg-secondary-subtle text-secondary-emphasis">
+        Tried {tries.length === 1 ? 'once' : `${tries.length} times`}
+      </span>
+      {latest.dateTried && (
+        <span>
+          Last{' '}
+          <time dateTime={latest.dateTried}>
+            {formatDate(latest.dateTried)}
+          </time>
+        </span>
+      )}
+      <span className={`badge ${getRatingBadgeClass(latest.rating)}`}>
+        {formatRating(latest.rating)}
+      </span>
+    </p>
   );
 };
 
@@ -67,25 +78,28 @@ export const DrawerRateFood: React.FC<DrawerRateFoodProps> = ({
   isOpen,
   onClose,
   petName,
+  petSpecies,
+  loggedFoods,
   initialFood,
   width = '580px',
   onSave,
 }) => {
   const [formData, setFormData] = useState<FormData>(() =>
-    initialFood
-      ? { ...initialFood, tags: [...initialFood.tags] }
-      : createEmptyFormData(),
+    initialFood ? { ...initialFood } : createEmptyFormData(),
   );
-  const [selectedProduct, setSelectedProduct] =
-    useState<FoodAutocompleteOption | null>(null);
+  const [searchText, setSearchText] = useState('');
+  // Kept from opening, so a save doesn't change the drawer as it closes.
+  const [previousEntries] = useState(loggedFoods);
   const [hasPartialDate, setHasPartialDate] = useState(false);
   const [dateError, setDateError] = useState('');
   const dialogRef = useRef<HTMLDialogElement>(null);
   const pressedBackdrop = useRef(false);
+  const foodChoiceRef = useRef<HTMLElement>(null);
   const isEditing = initialFood !== undefined;
+  const selectedFood = getPetFood(formData.foodId);
   const hasChanges =
     hasPartialDate || JSON.stringify(formData) !== JSON.stringify(initialFood);
-  const canSave = isEditing ? hasChanges : selectedProduct !== null;
+  const canSave = isEditing ? hasChanges : selectedFood !== undefined;
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -102,12 +116,13 @@ export const DrawerRateFood: React.FC<DrawerRateFoodProps> = ({
       ?.querySelector<HTMLElement>('[data-bs-toggle="dropdown"]')
       ?.focus();
     dialog.showModal();
+    dialog.querySelector<HTMLElement>('#food-name')?.focus();
   }, [isOpen]);
 
-  const handleFoodNameChange = (foodName: string) => {
-    setFormData((prev) => ({ ...prev, foodName }));
-    setSelectedProduct(null);
-  };
+  // The search field is gone once a food is chosen, so focus moves to the choice.
+  useEffect(() => {
+    if (!isEditing && selectedFood) foodChoiceRef.current?.focus();
+  }, [isEditing, selectedFood]);
 
   const handleSave = () => {
     if (dialogRef.current && hasIncompleteInput(dialogRef.current)) {
@@ -117,11 +132,6 @@ export const DrawerRateFood: React.FC<DrawerRateFoodProps> = ({
     }
 
     onSave?.(formData);
-  };
-
-  const handleSelectProduct = (product: FoodAutocompleteOption) => {
-    setFormData((prev) => ({ ...prev, foodName: product.displayName }));
-    setSelectedProduct(product);
   };
 
   const handleRatingChange = (ratingId: string) => {
@@ -150,16 +160,9 @@ export const DrawerRateFood: React.FC<DrawerRateFoodProps> = ({
       }}>
       {/* Header */}
       <div className="drawer-header" data-bs-theme="dark">
-        <div>
-          <h2 id="drawer-title">
-            {isEditing ? 'Edit Food' : 'Rate a New Food'}
-          </h2>
-          <p className="drawer-subtitle">
-            {isEditing
-              ? "Update this food's rating and details."
-              : `Add what ${petName} tried, how much they liked it, and any notes`}
-          </p>
-        </div>
+        <h2 id="drawer-title" className="mb-0">
+          {isEditing ? 'Edit Food' : 'Rate a New Food'}
+        </h2>
         <button
           type="button"
           className="btn-close"
@@ -169,100 +172,57 @@ export const DrawerRateFood: React.FC<DrawerRateFoodProps> = ({
 
       {/* Content */}
       <div className="drawer-content">
-        {/* Food Name Field */}
-        <div className="autocomplete-group">
-          {isEditing ? (
-            <FormField
-              id="food-name"
-              label="Food Name or Brand"
-              type="text"
-              placeholder="Enter food name"
-              value={formData.foodName}
-              readOnly
-              aria-describedby="food-name-edit-help"
-              onChange={(e) => handleFoodNameChange(e.target.value)}
-            />
-          ) : (
-            <FoodAutocomplete
-              id="food-name"
-              label="Food Name or Brand"
-              value={formData.foodName}
-              options={[]}
-              selectedProduct={selectedProduct}
-              onChange={handleFoodNameChange}
-              onSelect={handleSelectProduct}
-            />
-          )}
-          {selectedProduct && (
+        {/* Food */}
+        {selectedFood ? (
+          <div className="form-field">
+            <p className="form-label">Food</p>
             <section
-              className="autocomplete__selection"
-              aria-labelledby="selected-product-title">
-              <div className="autocomplete__selection-header">
-                <div>
-                  <h3
-                    id="selected-product-title"
-                    className="autocomplete__selection-title">
-                    {selectedProduct.displayName}
-                  </h3>
-                  <p className="autocomplete__note">
-                    Optional product details may be incomplete. You can save
-                    this match without them.
-                  </p>
-                </div>
-                <ProductImage
-                  key={selectedProduct.id}
-                  imageUrl={selectedProduct.imageUrl}
-                  productName={selectedProduct.displayName}
+              ref={foodChoiceRef}
+              className="food-choice focus-ring"
+              tabIndex={-1}
+              aria-labelledby="selected-food-name">
+              <div className="food-choice__header">
+                <FoodSummary
+                  food={selectedFood}
+                  petSpecies={petSpecies}
+                  nameId="selected-food-name"
                 />
-              </div>
-              {selectedProduct.ingredients && (
-                <div>
-                  <h4 className="autocomplete__detail-title">Ingredients</h4>
-                  <p className="autocomplete__detail-value">
-                    {selectedProduct.ingredients}
-                  </p>
-                </div>
-              )}
-              {(selectedProduct.categories?.length ?? 0) > 0 && (
-                <div>
-                  <h4 className="autocomplete__detail-title">Categories</h4>
-                  <p className="autocomplete__detail-value">
-                    {selectedProduct.categories
-                      ?.map((category) => category.split(':').pop())
-                      .join(', ')}
-                  </p>
-                </div>
-              )}
-              {selectedProduct.labels && (
-                <div>
-                  <h4 className="autocomplete__detail-title">Labels</h4>
-                  <p className="autocomplete__detail-value">
-                    {selectedProduct.labels}
-                  </p>
-                </div>
-              )}
-              {!selectedProduct.imageUrl &&
-                !selectedProduct.ingredients &&
-                !selectedProduct.categories?.length &&
-                !selectedProduct.labels && (
-                  <p className="autocomplete__note">
-                    No optional product details are available. You can still
-                    save this match.
-                  </p>
+                {!isEditing && (
+                  <Button
+                    className="btn-light btn-icon rounded-circle"
+                    aria-label="Change Food"
+                    onClick={() =>
+                      setFormData((prev) => ({ ...prev, foodId: '' }))
+                    }>
+                    <X size={18} aria-hidden="true" />
+                  </Button>
                 )}
+              </div>
+              {!isEditing && (
+                <PreviousTries
+                  tries={previousEntries.filter(
+                    (food) => food.foodId === selectedFood.id,
+                  )}
+                />
+              )}
             </section>
-          )}
-        </div>
-        {isEditing && (
-          <p id="food-name-edit-help" className="form-text">
-            Food name and brand cannot be changed here. Add a new food to track
-            a different one.
-          </p>
+          </div>
+        ) : (
+          <FoodAutocomplete
+            id="food-name"
+            label="Food Name or Brand"
+            value={searchText}
+            petSpecies={petSpecies}
+            onChange={setSearchText}
+            onSelect={(food) =>
+              setFormData((prev) => ({ ...prev, foodId: food.id }))
+            }
+          />
         )}
 
         {/* Rating Section */}
-        <div className="form-section">
-          <p id="food-rating-label" className="form-section-title">
+        <div className="form-field">
+          <p id="food-rating-label" className="form-label">
             How did {petName} like it?
           </p>
           <div
@@ -282,43 +242,20 @@ export const DrawerRateFood: React.FC<DrawerRateFoodProps> = ({
           </div>
         </div>
 
-        {/* Details Section */}
-        <div className="form-section">
-          <h3 className="form-section-title">Details (Optional)</h3>
-          <div className="form-row">
-            <FormField
-              as="select"
-              id="food-type"
-              label="Food Type"
-              value={formData.foodType}
-              onChange={(e) =>
-                setFormData((prev) => ({
-                  ...prev,
-                  foodType: e.target.value,
-                }))
-              }>
-              <option value="">Select type</option>
-              <option value="dry_kibble">Dry Kibble</option>
-              <option value="wet_food">Wet Food</option>
-              <option value="raw">Raw</option>
-              <option value="treat">Treat</option>
-            </FormField>
-            <FormField
-              id="date-tried"
-              label="Date Tried"
-              type="date"
-              value={formData.dateTried}
-              error={dateError}
-              onChange={(e) => {
-                setDateError('');
-                setFormData((prev) => ({
-                  ...prev,
-                  dateTried: e.target.value,
-                }));
-              }}
-            />
-          </div>
-        </div>
+        <FormField
+          id="date-tried"
+          label="Date Tried"
+          type="date"
+          value={formData.dateTried}
+          error={dateError}
+          onChange={(e) => {
+            setDateError('');
+            setFormData((prev) => ({
+              ...prev,
+              dateTried: e.target.value,
+            }));
+          }}
+        />
 
         {/* Notes Section */}
         <FormField

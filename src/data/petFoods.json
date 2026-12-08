@@ -114,7 +114,7 @@
     "contains": ["Chicken", "Corn", "Egg", "Pork", "Soy"],
     "unclear": [],
     "tags": ["veterinary diet"],
-    "searchAliases": [],
+    "searchAliases": ["id Low Fat Rice, Vegetable and Chicken Stew"],
     "sourceUrl": "https://www.hillspet.com/dog-food/prescription-diet-id-low-fat-rice-vegetable-chicken-stew-digestive-care-canned",
     "checkedOn": "2026-12-02"
   },
@@ -420,7 +420,9 @@
     "contains": ["Chicken", "Fish", "Lamb", "Wheat"],
     "unclear": [],
     "tags": [],
-    "searchAliases": [],
+    "searchAliases": [
+      "ND Tropical Selection Lamb, Spelt, Oats and Tropical Fruits Adult Mini"
+    ],
     "sourceUrl": "https://www.farmina.com/ca/eshop/dog-food/n&d-tropical-selection-canine/1015-lamb,-spelt,-oats-and-tropical-fruits-adult-mini.html",
     "checkedOn": "2026-12-02"
   },

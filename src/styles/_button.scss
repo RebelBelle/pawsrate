@@ -12,9 +12,11 @@
   --bs-btn-color: var(--bs-primary);
 }
 
+// Fixed size, so a long neighbour in a flex row can't squeeze it into an oval.
 .btn-icon {
   align-items: center;
   display: inline-flex;
+  flex-shrink: 0;
   height: 2.5rem;
   justify-content: center;
   padding: 0;
