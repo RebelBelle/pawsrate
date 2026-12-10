@@ -103,7 +103,7 @@ PawsRate is a learning project for recording food preferences: what a pet tried,
 - A new Loved It food gets confetti, and other new foods get only the toast, as the save table says.
 - `npm run check` passes.
 
-**Not in this slice:** custom foods (undecided, see Later), saving entries across reloads, sensitivity matches, and upgrading the food log search.
+**Not in this slice:** custom foods (undecided, see Later), saving entries across reloads (since built, see Durable data), sensitivity matches, and upgrading the food log search.
 
 **Built:** search and product lookups in `petFoodCatalog.ts`; food rows and the chosen food in `FoodSummary`, with previous tries in the drawer; entries hold `foodId` and look up name and type. Rating labels moved to `foodRating.ts`. Aliases added for N&D and i/d.
 
@@ -209,7 +209,7 @@ PawsRate is a learning project for recording food preferences: what a pet tried,
 ## Minimum for a Working App
 
 - **Pet profile:** Create a pet profile and associate each food record with one; decide whether v1 supports multiple pets.
-- **Durable data:** Choose reversible local-first storage; keep profiles and food records after reloads; validate required fields and surface save/load failures. Built: the pet profile and photo are saved in the browser (`loadPetProfile`, `savePetProfile`); food records are not yet. For food records: save only the food id, rating, date, and notes, as entries hold today; a failed save shows its error where the save happened, with no toast or celebration; development sample entries are never saved and never replace real ones; records stay on one device until the Account Boundary is decided.
+- **Durable data:** Choose reversible local-first storage; keep profiles and food records after reloads; validate required fields and surface save/load failures. Built: the pet profile and photo are saved in the browser (`loadPetProfile`, `savePetProfile`), and so are food records (`loadFoodLog`, `saveFoodLog`). Food records save only the food id, rating, date, and notes; a failed save shows its error where the save happened, with no toast or celebration; development sample entries are never saved and never replace real ones; records stay on one device until the Account Boundary is decided.
 - **Core verification:** Verify profile creation, reload persistence, and core food-log flows after storage is added.
 
 ## Later
