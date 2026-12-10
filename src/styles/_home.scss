@@ -1,7 +1,11 @@
 .home-hero,
 .home-features,
 .home-cta {
-  padding-block: var(--space-4xl);
+  padding-block: var(--space-2xl);
+}
+
+.home-features .container > .lead {
+  margin-bottom: var(--space-3xl);
 }
 
 .home-hero__row {
@@ -22,23 +26,5 @@
 
   .btn {
     flex: 0 1 auto;
-  }
-}
-
-.home-features__row {
-  margin-top: var(--space-4xl);
-
-  --bs-gutter-y: var(--space-xl);
-
-  .card {
-    height: 100%;
-  }
-}
-
-@media (width <= 768px) {
-  .home-hero,
-  .home-features,
-  .home-cta {
-    padding-block: var(--space-2xl);
   }
 }

@@ -125,7 +125,7 @@ export const Home: React.FC<HomeProps> = ({ isAuthenticated }) => (
         <p className="lead text-center">
           Simple tools to understand and improve your dog's nutrition
         </p>
-        <div className="row home-features__row">
+        <div className="row">
           {features.map((feature) => (
             <div key={feature.title} className="col-md-4">
               <article className="card">

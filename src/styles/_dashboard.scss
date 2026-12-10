@@ -4,8 +4,6 @@
 .dashboard {
   --dashboard-muted: #{rgba(v.$body-color, 0.72)};
 
-  padding-block: var(--space-xl) var(--space-3xl);
-
   ::selection {
     background: var(--bs-primary-bg-subtle);
   }

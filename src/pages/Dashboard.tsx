@@ -458,10 +458,11 @@ export const DashboardPage: React.FC = () => {
         )}
         {loggedFoods.length === 0 ? (
           <div className="food-log-empty">
-            <h3 className="h6 mb-2">Nothing on the list yet</h3>
+            <h3 className="h5 mb-2">It's lonely here!</h3>
             <p className="mb-3 text-body-secondary">
-              When {petName} tries something new, use Rate a New Food to log it.
-              You can add a rating after seeing how it goes.
+              <Button className="btn-link p-0" onClick={handleOpenNewFood}>
+                Rate a New Food
+              </Button> to log and rate {petName}'s meals and treats.
             </p>
             {import.meta.env.DEV && (
               <Button className="btn-light" onClick={handleLoadSampleData}>
