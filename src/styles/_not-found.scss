@@ -34,7 +34,7 @@
   .flyer-photo {
     @include theme-flex;
 
-    border: 2px dashed var(--bs-body-color);
+    border: 2px dashed var(--bs-border-color);
     border-radius: var(--bs-border-radius);
     font-size: var(--font-size-4xl);
     height: 7rem;
@@ -46,7 +46,7 @@
   }
 
   .flyer-tabs {
-    border-top: 2px dashed var(--bs-body-color);
+    border-top: 2px dashed var(--bs-border-color);
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     margin: var(--space-xl) calc(var(--space-xl) * -1) 0;
@@ -67,7 +67,7 @@
     writing-mode: vertical-rl;
 
     &:not(:first-child) {
-      border-right: 2px dashed var(--bs-body-color);
+      border-right: 2px dashed var(--bs-border-color);
     }
 
     &:hover,
