@@ -1,5 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Bone, FilterX, LayoutGrid, List, MoreHorizontal } from 'lucide-react';
+import {
+  Bone,
+  LayoutGrid,
+  List,
+  MoreHorizontal,
+  RotateCcw,
+} from 'lucide-react';
 import {
   DrawerRateFood,
   type FormData as FoodFormData,
@@ -244,6 +250,7 @@ export const DashboardPage: React.FC = () => {
   const handleClearFoodLogFilters = () => {
     setFoodSearchQuery('');
     setActiveFoodFilters(['all']);
+    document.getElementById('food-log-search')?.focus();
   };
 
   const persistFoods = (foods: FoodFormData[]) =>
@@ -424,16 +431,17 @@ export const DashboardPage: React.FC = () => {
                     </Button>
                   ))}
                 </div>
-                <Tooltip className="ms-auto" title="Clear Search and Filters">
-                  <Button
-                    size="sm"
-                    className="btn-light"
-                    aria-label="Clear Search and Filters"
-                    disabled={!hasActiveFoodLogFilters}
-                    onClick={handleClearFoodLogFilters}>
-                    <FilterX size={16} aria-hidden="true" />
-                  </Button>
-                </Tooltip>
+                {hasActiveFoodLogFilters && (
+                  <Tooltip className="ms-auto" title="Reset">
+                    <Button
+                      size="sm"
+                      className="btn-light"
+                      aria-label="Reset Search and Filters"
+                      onClick={handleClearFoodLogFilters}>
+                      <RotateCcw size={16} aria-hidden="true" />
+                    </Button>
+                  </Tooltip>
+                )}
               </div>
             </div>
           )}
