@@ -22,6 +22,7 @@ interface DrawerRateFoodProps {
   petSpecies: Species;
   loggedFoods: FormData[];
   initialFood?: FormData;
+  error?: string;
   width?: string;
   onSave?: (formData: FormData) => void;
 }
@@ -81,6 +82,7 @@ export const DrawerRateFood: React.FC<DrawerRateFoodProps> = ({
   petSpecies,
   loggedFoods,
   initialFood,
+  error,
   width = '580px',
   onSave,
 }) => {
@@ -269,6 +271,11 @@ export const DrawerRateFood: React.FC<DrawerRateFoodProps> = ({
             setFormData((prev) => ({ ...prev, notes: e.target.value }))
           }
         />
+        {error && (
+          <p className="small text-danger mb-0" role="alert">
+            {error}
+          </p>
+        )}
       </div>
 
       {/* Footer Actions */}
