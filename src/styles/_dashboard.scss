@@ -403,3 +403,8 @@
   font-size: 0.875rem;
   margin: 0;
 }
+
+.food-log-timeline .food-entry-header > .badge,
+.food-log-timeline .food-entry-title {
+  align-self: last baseline;
+}
