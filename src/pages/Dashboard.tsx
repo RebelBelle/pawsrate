@@ -435,7 +435,7 @@ export const DashboardPage: React.FC = () => {
                   <Tooltip className="ms-auto" title="Reset">
                     <Button
                       size="sm"
-                      className="btn-light"
+                      className="btn-link"
                       aria-label="Reset Search and Filters"
                       onClick={handleClearFoodLogFilters}>
                       <RotateCcw size={16} aria-hidden="true" />
