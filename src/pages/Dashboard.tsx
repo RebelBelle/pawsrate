@@ -24,6 +24,8 @@ import { formatRating, getRatingBadgeClass } from '../utils/foodRating';
 import {
   formatFoodName,
   formatFoodType,
+  formatProductName,
+  getBrand,
   getPetFood,
 } from '../utils/petFoodCatalog';
 import type { PetProfile } from '../utils/petProfile';
@@ -488,7 +490,18 @@ export const DashboardPage: React.FC = () => {
                 </time>
               );
               const entryTitle = (
-                <h3 className="food-entry-title">{foodName}</h3>
+                <h3 className="food-entry-title">
+                  {petFood ? (
+                    <>
+                      <span className="food-entry-brand">
+                        {getBrand(petFood).name}
+                      </span>{' '}
+                      {formatProductName(petFood)}
+                    </>
+                  ) : (
+                    foodName
+                  )}
+                </h3>
               );
 
               return (

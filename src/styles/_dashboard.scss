@@ -390,6 +390,14 @@
   overflow-wrap: anywhere;
 }
 
+.food-entry-brand {
+  color: var(--dashboard-muted);
+  display: block;
+  font-size: 0.875rem;
+  font-weight: var(--bs-body-font-weight);
+  margin-bottom: 2px;
+}
+
 .food-entry-meta {
   color: var(--dashboard-muted);
   font-size: 0.875rem;
