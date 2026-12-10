@@ -1,5 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Bone, FilterX, LayoutGrid, List, MoreHorizontal } from 'lucide-react';
+import {
+  Bone,
+  LayoutGrid,
+  List,
+  MoreHorizontal,
+  RotateCcw,
+} from 'lucide-react';
 import {
   DrawerRateFood,
   type FormData as FoodFormData,
@@ -11,6 +17,7 @@ import { Toast, type ToastMessage } from '../components/Toast';
 import { Tooltip } from '../components/Tooltip';
 import { useMediaQuery } from '../utils/useMediaQuery';
 import { loadPetProfile, savePetProfile } from '../utils/petProfileStorage';
+import { loadFoodLog, saveFoodLog } from '../utils/foodLogStorage';
 import { PetProfileEditor } from '../components/PetProfileEditor';
 import { SegmentedControl } from '../components/SegmentedControl';
 import {
@@ -23,6 +30,8 @@ import { formatRating, getRatingBadgeClass } from '../utils/foodRating';
 import {
   formatFoodName,
   formatFoodType,
+  formatProductName,
+  getBrand,
   getPetFood,
 } from '../utils/petFoodCatalog';
 import type { PetProfile } from '../utils/petProfile';
@@ -127,7 +136,10 @@ export const DashboardPage: React.FC = () => {
     index: number;
     foodName: string;
   } | null>(null);
-  const [loggedFoods, setLoggedFoods] = useState<FoodFormData[]>([]);
+  const [initialFoodLog] = useState(loadFoodLog);
+  const [loggedFoods, setLoggedFoods] = useState(initialFoodLog.entries);
+  const [foodLogError, setFoodLogError] = useState(initialFoodLog.error);
+  const [foodSaveError, setFoodSaveError] = useState('');
   const [isSampleDataLoaded, setIsSampleDataLoaded] = useState(false);
   const [activeFoodFilters, setActiveFoodFilters] = useState<FoodLogFilter[]>([
     'all',
@@ -238,33 +250,45 @@ export const DashboardPage: React.FC = () => {
   const handleClearFoodLogFilters = () => {
     setFoodSearchQuery('');
     setActiveFoodFilters(['all']);
+    document.getElementById('food-log-search')?.focus();
   };
+
+  const persistFoods = (foods: FoodFormData[]) =>
+    isSampleDataLoaded || saveFoodLog(foods);
 
   const handleSaveFood = (food: FoodFormData) => {
     const savedIndex = editingFoodIndex ?? loggedFoods.length;
     const isNewRating = loggedFoods[savedIndex]?.rating !== food.rating;
+    const updatedFoods =
+      editingFoodIndex === null
+        ? [...loggedFoods, food]
+        : loggedFoods.map((currentFood, index) =>
+            index === editingFoodIndex ? food : currentFood,
+          );
+
+    if (!persistFoods(updatedFoods)) {
+      setFoodSaveError("This food couldn't be saved in this browser");
+      return;
+    }
 
     celebrate(celebrateFood(food.rating, isNewRating));
     showToast('Food saved');
-    setLoggedFoods((current) =>
-      editingFoodIndex === null
-        ? [...current, food]
-        : current.map((currentFood, index) =>
-            index === editingFoodIndex ? food : currentFood,
-          ),
-    );
+    setLoggedFoods(updatedFoods);
+    setFoodLogError('');
     setActiveFoodFilters(['all']);
     setEditingFoodIndex(null);
     setIsDrawerOpen(false);
   };
 
   const handleOpenNewFood = () => {
+    setFoodSaveError('');
     setEditingFoodIndex(null);
     setDrawerSession((currentSession) => currentSession + 1);
     setIsDrawerOpen(true);
   };
 
   const handleEditFood = (index: number) => {
+    setFoodSaveError('');
     setEditingFoodIndex(index);
     setDrawerSession((currentSession) => currentSession + 1);
     setIsDrawerOpen(true);
@@ -273,11 +297,18 @@ export const DashboardPage: React.FC = () => {
   const handleConfirmFoodDeletion = () => {
     if (!pendingFoodDeletion) return;
 
+    const updatedFoods = loggedFoods.filter(
+      (_, index) => index !== pendingFoodDeletion.index,
+    );
+    if (!persistFoods(updatedFoods)) {
+      setFoodLogError("This food couldn't be deleted in this browser");
+      return;
+    }
+
     setCelebration(null);
     showToast('Food deleted');
-    setLoggedFoods((current) =>
-      current.filter((_, index) => index !== pendingFoodDeletion.index),
-    );
+    setLoggedFoods(updatedFoods);
+    setFoodLogError('');
 
     if (loggedFoods.length === 1) {
       setFoodSearchQuery('');
@@ -400,20 +431,26 @@ export const DashboardPage: React.FC = () => {
                     </Button>
                   ))}
                 </div>
-                <Tooltip className="ms-auto" title="Clear Search and Filters">
-                  <Button
-                    size="sm"
-                    className="btn-light"
-                    aria-label="Clear Search and Filters"
-                    disabled={!hasActiveFoodLogFilters}
-                    onClick={handleClearFoodLogFilters}>
-                    <FilterX size={16} aria-hidden="true" />
-                  </Button>
-                </Tooltip>
+                {hasActiveFoodLogFilters && (
+                  <Tooltip className="ms-auto" title="Reset">
+                    <Button
+                      size="sm"
+                      className="btn-link"
+                      aria-label="Reset Search and Filters"
+                      onClick={handleClearFoodLogFilters}>
+                      <RotateCcw size={16} aria-hidden="true" />
+                    </Button>
+                  </Tooltip>
+                )}
               </div>
             </div>
           )}
         </div>
+        {foodLogError && (
+          <p className="small text-danger" role="alert">
+            {foodLogError}
+          </p>
+        )}
         {import.meta.env.DEV && isSampleDataLoaded && (
           <p className="small text-body-secondary" role="status">
             Development sample entries are temporary and clear when you refresh.
@@ -461,7 +498,18 @@ export const DashboardPage: React.FC = () => {
                 </time>
               );
               const entryTitle = (
-                <h3 className="food-entry-title">{foodName}</h3>
+                <h3 className="food-entry-title">
+                  {petFood ? (
+                    <>
+                      <span className="food-entry-brand">
+                        {getBrand(petFood).name}
+                      </span>{' '}
+                      {formatProductName(petFood)}
+                    </>
+                  ) : (
+                    foodName
+                  )}
+                </h3>
               );
 
               return (
@@ -532,6 +580,7 @@ export const DashboardPage: React.FC = () => {
         petSpecies={petProfile.species}
         loggedFoods={loggedFoods}
         initialFood={initialFood}
+        error={foodSaveError}
         onSave={handleSaveFood}
       />
       <div

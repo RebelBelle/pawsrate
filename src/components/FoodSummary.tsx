@@ -46,10 +46,10 @@ export const FoodSummary: React.FC<FoodSummaryProps> = ({
         <Icon size={18} />
       </span>
       <span className="food-summary__text">
+        <span className="food-summary__brand">{getBrand(food).name}</span>
         <span id={nameId} className="food-summary__name">
           {formatProductName(food)}
         </span>
-        <span className="food-summary__brand">{getBrand(food).name}</span>
         <span className="food-summary__badges">
           {badges.map((badge) => (
             <span

@@ -365,9 +365,10 @@
 
 .food-log-empty {
   background: rgba(v.$white, 0.6);
-  border: 1px dashed var(--bs-border-color);
+  border: 2px dashed var(--bs-border-color);
   border-radius: v.$card-border-radius;
   padding: var(--space-2xl);
+  text-align: center;
 }
 
 .food-entry {
@@ -390,8 +391,21 @@
   overflow-wrap: anywhere;
 }
 
+.food-entry-brand {
+  color: var(--dashboard-muted);
+  display: block;
+  font-size: 0.875rem;
+  font-weight: var(--bs-body-font-weight);
+  margin-bottom: 2px;
+}
+
 .food-entry-meta {
   color: var(--dashboard-muted);
   font-size: 0.875rem;
   margin: 0;
+}
+
+.food-log-timeline .food-entry-header > .badge,
+.food-log-timeline .food-entry-title {
+  align-self: last baseline;
 }
