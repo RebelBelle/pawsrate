@@ -16,7 +16,6 @@
   .flyer {
     animation: animate-wiggle 0.8s ease-in-out 2;
     background: var(--bs-white);
-    border: 2px solid var(--bs-border-color);
     border-radius: var(--bs-border-radius-xl) var(--bs-border-radius-xl) 0 0;
     box-shadow: v.$card-box-shadow;
     margin-inline: auto;
