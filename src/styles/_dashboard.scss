@@ -365,9 +365,10 @@
 
 .food-log-empty {
   background: rgba(v.$white, 0.6);
-  border: 1px dashed var(--bs-border-color);
+  border: 2px dashed var(--bs-border-color);
   border-radius: v.$card-border-radius;
   padding: var(--space-2xl);
+  text-align: center;
 }
 
 .food-entry {
