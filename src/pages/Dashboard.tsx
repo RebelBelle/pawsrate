@@ -462,7 +462,8 @@ export const DashboardPage: React.FC = () => {
             <p className="mb-3 text-body-secondary">
               <Button className="btn-link p-0" onClick={handleOpenNewFood}>
                 Rate a New Food
-              </Button> to log and rate {petName}'s meals and treats.
+              </Button>{' '}
+              to log and rate {petName}'s meals and treats.
             </p>
             {import.meta.env.DEV && (
               <Button className="btn-light" onClick={handleLoadSampleData}>
