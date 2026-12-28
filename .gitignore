@@ -11,3 +11,6 @@ dist/
 !.env.example
 src/**/*.css
 src/**/*.css.map
+
+# Local links and overrides
+*.local

@@ -103,3 +103,15 @@ For real asynchronous features, distinguish loading, empty, success, and error s
 - **Product scope:** authentication and persistence requirements remain open. Do not add services or frameworks without an agreed need.
 
 Replace open items with confirmed decisions as work progresses. Keep this document focused on product intent and durable design guidance; do not add duplicate context files, token catalogs, or routine iteration logs.
+
+## Claude Design
+
+Token sources:
+
+- `src/styles/_variables.scss` (colors, radii, shadows, type)
+- `src/styles/_tokens.scss` (spacing, font sizes, line heights)
+- `src/styles/_dashboard.scss` (`--dashboard-muted`)
+- `src/styles/styles.scss` (page background)
+- `node_modules/bootstrap/scss` (derived color and size functions)
+
+The design system and canvas links are in `design-links.local` at the repository root, which Git ignores. Mockups are inspiration only: build with existing components and the token files; if they disagree, the code wins.
