@@ -24,3 +24,15 @@
   padding: 0;
   width: 2.5rem;
 }
+
+// Text on coral or red is always white.
+.btn-danger {
+  --bs-btn-active-color: var(--bs-white);
+  --bs-btn-color: var(--bs-white);
+  --bs-btn-disabled-color: var(--bs-white);
+  --bs-btn-hover-color: var(--bs-white);
+}
+
+.dropdown-item.text-danger:active {
+  color: var(--bs-white) !important;
+}
