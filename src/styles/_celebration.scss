@@ -61,7 +61,7 @@
     background: conic-gradient(
       from -90deg,
       v.$primary,
-      #ec4899 var(--ring-angle),
+      v.$accent var(--ring-angle),
       transparent var(--ring-angle)
     );
     border-radius: 50%;
@@ -145,7 +145,7 @@
   will-change: transform;
 
   &:nth-child(5n + 2) {
-    color: #ec4899;
+    color: v.$accent;
   }
 
   &:nth-child(5n + 3) {

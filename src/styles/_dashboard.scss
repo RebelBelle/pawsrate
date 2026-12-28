@@ -322,7 +322,7 @@
   position: relative;
 
   &::before {
-    background: linear-gradient(to bottom, v.$primary, #ec4899);
+    background: linear-gradient(to bottom, v.$primary, v.$accent);
     border-radius: var(--bs-border-radius);
     content: '';
     inset: var(--space-md) auto 0 6px;
